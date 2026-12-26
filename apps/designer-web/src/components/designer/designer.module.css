@@ -2,7 +2,9 @@
 
 .shell {
   display: grid;
-  grid-template-rows: 44px auto minmax(0, 1fr) auto 26px;
+  /* Never wider than the window: a long template name is cut in the top bar instead. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 48px auto minmax(0, 1fr) auto 28px;
   height: 100vh;
   min-width: 1100px;
   background: var(--panel);
@@ -12,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
@@ -43,6 +45,9 @@
 }
 
 .key {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink-faint);
   white-space: nowrap;
 }
@@ -55,49 +60,60 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-right: 4px;
+  margin-right: 8px;
+  font-size: 12px;
   color: var(--ink-soft);
   white-space: nowrap;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--rule);
+  background: #aab2bb;
 }
 
 .dotUnsaved {
   background: var(--yellow);
 }
 
-.segmented {
+/* A choice between a few things: a grey track with the chosen one as a white tile. The properties panel uses the same look. */
+.segmented,
+.toggles {
   display: inline-flex;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  overflow: hidden;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--rule-soft);
 }
 
-.segmented button {
-  height: 26px;
-  padding: 0 9px;
+.segmented button,
+.toggle {
+  height: 24px;
+  padding: 0 10px;
   border: 0;
-  border-right: 1px solid var(--rule);
-  background: var(--paper);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.segmented button:last-child {
-  border-right: 0;
+.segmented button:hover,
+.toggle:hover {
+  color: var(--ink);
 }
 
-.segmented button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+.segmented button[aria-pressed="true"],
+.toggle[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(20, 23, 26, 0.16);
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .zoom {
-  min-width: 46px;
+  min-width: 40px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -109,7 +125,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
@@ -143,7 +159,7 @@
 
 .work {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) 288px;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
   min-height: 0;
 }
 
@@ -151,7 +167,7 @@
 .inspector {
   min-height: 0;
   overflow-y: auto;
-  background: var(--panel);
+  background: var(--paper);
 }
 
 .rail {
@@ -163,35 +179,65 @@
 }
 
 .section {
-  padding: 12px;
+  padding: 16px;
   border-bottom: 1px solid var(--rule-soft);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+/* The section's own padding ends it, not the margin of its last control. */
+.section > :last-child,
+.section > .bandSetting:last-child > :last-child {
+  margin-bottom: 0;
 }
 
 .sectionTitle {
   margin-bottom: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-soft);
+  line-height: 20px;
+  color: var(--ink);
 }
 
-.sectionHint {
-  margin-top: 8px;
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.sectionHead .sectionTitle {
+  flex: 1;
+  margin: 0;
+}
+
+/* Actions beside a heading: small, and their text ends on the same line as the fields below. */
+.sectionHead button {
+  height: 20px;
+  padding: 0 6px;
   font-size: 12px;
-  color: var(--ink-faint);
+}
+
+.sectionHead button:last-child {
+  margin-right: -6px;
 }
 
 /* ---------------------------------------------------------------- palette, fields, layers */
 
 .paletteItem,
 .fieldRow,
-.layerRow {
+.layerRow,
+.assetRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  width: calc(100% + 16px);
   min-height: 28px;
+  margin: 0 -8px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius);
   background: transparent;
   text-align: left;
@@ -201,54 +247,35 @@
 }
 
 .paletteItem {
-  border-color: var(--rule);
-  background: var(--paper);
-  font-weight: 500;
+  min-height: 32px;
 }
 
 .paletteItem:hover,
-.fieldRow:hover {
-  border-color: var(--ink-faint);
-  background: var(--paper);
+.fieldRow:hover,
+.layerRow:hover,
+.assetRow:hover {
+  background: var(--panel);
 }
 
 .glyph {
   flex: none;
+  color: var(--ink-soft);
 }
 
-/* One name per row: the list grows as element types are added, and no name is ever cut short. */
 .palette {
   display: grid;
-  gap: 4px;
 }
 
 .assetRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
   min-height: 40px;
-  padding: 2px 8px 2px 2px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: transparent;
-  text-align: left;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.assetRow:hover {
-  border-color: var(--ink-faint);
-  background: var(--paper);
 }
 
 .thumb {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--paper);
   object-fit: contain;
   pointer-events: none;
@@ -277,16 +304,13 @@
 }
 
 .fieldGroup {
-  margin: 6px 0 2px;
-  padding-left: 8px;
+  margin: 8px 0 4px;
   font-weight: 500;
   color: var(--ink-soft);
 }
 
 .fieldChildren {
-  margin-left: 9px;
-  padding-left: 6px;
-  border-left: 1px solid var(--rule);
+  padding-left: 16px;
 }
 
 .fieldName {
@@ -300,6 +324,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: right;
+  font-size: 12px;
   color: var(--ink-faint);
 }
 
@@ -307,12 +332,7 @@
   cursor: pointer;
 }
 
-.layerRow:hover {
-  background: var(--rule-soft);
-}
-
 .layerRow[aria-current="true"] {
-  border-color: var(--cyan);
   background: var(--cyan-wash);
 }
 
@@ -332,6 +352,12 @@
   display: flex;
   gap: 4px;
   margin-top: 8px;
+}
+
+.columnEditor .layerActions :global(.btn) {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 6px;
 }
 
 .ghost {
@@ -362,7 +388,7 @@
 .rulerLeft {
   position: relative;
   overflow: hidden;
-  background: var(--panel);
+  background: var(--paper);
 }
 
 .rulerCorner {
@@ -387,13 +413,13 @@
 }
 
 .rulerTick {
-  stroke: var(--ink-faint);
+  stroke: #aab2bb;
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .rulerLabel {
-  fill: var(--ink-soft);
+  fill: var(--ink-faint);
   font: 10px var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
@@ -458,7 +484,7 @@
 .printable {
   position: absolute;
   /* Margin guide, in the magenta print layout tools use for margins. Drawn outside the area so it never covers content. */
-  outline: calc(1px / var(--zoom)) dashed var(--magenta);
+  outline: calc(1px / var(--zoom)) dashed color-mix(in srgb, var(--magenta) 55%, transparent);
 }
 
 /*
@@ -479,16 +505,6 @@
 
 .bandDropTarget {
   background: var(--cyan-wash);
-}
-
-.bandHint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: 9pt var(--font-ui);
-  color: var(--ink-faint);
-  pointer-events: none;
 }
 
 /* The boundary of a repeating band, edge to edge across the sheet. The line is thin; the strip that takes the pointer is not. */
@@ -532,23 +548,18 @@
   pointer-events: none;
 }
 
-.emptyHint {
-  position: absolute;
-  top: 28mm;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  font: 11pt var(--font-ui);
-  color: var(--ink-faint);
-  pointer-events: none;
-}
-
-/* Designer-only chrome on elements. None of it affects layout, so the canvas still matches the PDF. */
+/*
+  Designer-only chrome on elements. None of it affects layout, so the canvas still matches the PDF.
+  An element shows its edges under the pointer. One with no text to show keeps them, or it could not be found.
+*/
 .element {
   cursor: move;
-  outline: calc(1px / var(--zoom)) dotted var(--rule);
   user-select: none;
   touch-action: none;
+}
+
+:global(.ur-text).element:empty {
+  outline: calc(1px / var(--zoom)) dotted var(--rule);
 }
 
 .element:hover {
@@ -604,12 +615,12 @@ table.element td {
 
 .field {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .fieldLabel {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
   font-size: 12px;
   color: var(--ink-soft);
 }
@@ -617,13 +628,12 @@ table.element td {
 .grid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 8px;
+  gap: 12px 8px;
+  margin-bottom: 12px;
 }
 
-.bandSetting + .bandSetting {
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--rule-soft);
+.grid2 > .field {
+  margin-bottom: 0;
 }
 
 .check {
@@ -632,7 +642,6 @@ table.element td {
   gap: 8px;
   min-height: 24px;
   margin-bottom: 8px;
-  font-weight: 500;
   cursor: pointer;
 }
 
@@ -643,28 +652,22 @@ table.element td {
   accent-color: var(--cyan);
 }
 
-.bandWarning {
-  margin: -2px 0 10px;
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
 .columnEditor {
-  margin: 2px 0 8px;
-  padding: 8px 8px 0;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--paper);
+  margin: 4px 0 8px;
+  padding: 12px 12px 4px;
+  border-radius: 6px;
+  background: var(--panel);
 }
 
 .columnRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  width: calc(100% + 16px);
   min-height: 28px;
+  margin: 0 -8px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius);
   background: transparent;
   text-align: left;
@@ -673,8 +676,7 @@ table.element td {
 
 .columnRow:hover,
 .columnRow[aria-expanded="true"] {
-  border-color: var(--rule);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 .columnNumber {
@@ -691,13 +693,13 @@ table.element td {
 }
 
 .fieldProblem {
-  margin: -6px 0 10px;
+  margin: -4px 0 12px;
   font-size: 12px;
   color: var(--red);
 }
 
 .formatExample {
-  margin: -4px 0 0;
+  margin: -4px 0 12px;
   font-size: 12px;
   color: var(--ink-soft);
 }
@@ -728,23 +730,11 @@ table.element td {
 
 .toggles {
   display: flex;
-  gap: 4px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .toggle {
   flex: 1;
-  height: 28px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--paper);
-  cursor: pointer;
-}
-
-.toggle[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .colorRow {
@@ -763,12 +753,6 @@ table.element td {
   cursor: pointer;
 }
 
-.elementId {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--ink-faint);
-}
-
 /* ---------------------------------------------------------------- sample data drawer */
 
 .drawer {
@@ -782,18 +766,13 @@ table.element td {
 .drawerHead {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
+  gap: 8px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--rule-soft);
 }
 
 .drawerTitle {
   font-weight: 600;
-}
-
-.drawerNote {
-  flex: 1;
-  color: var(--ink-soft);
 }
 
 .drawerError {
@@ -804,7 +783,7 @@ table.element td {
 .drawerText {
   width: 100%;
   height: 100%;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 0;
   outline-offset: -2px;
   resize: none;
@@ -818,27 +797,12 @@ table.element td {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 12px;
+  padding: 0 16px;
   border-top: 1px solid var(--rule);
   background: var(--paper);
   font-size: 12px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
-}
-
-.statusButton {
-  height: 20px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.statusButton:hover {
-  background: var(--rule-soft);
-  color: var(--ink);
 }
 
 /* ---------------------------------------------------------------- preview dialog */
@@ -848,7 +812,7 @@ table.element td {
   height: 90vh;
   padding: 0;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 8px;
   box-shadow: 0 24px 64px rgba(20, 23, 26, 0.3);
 }
 
@@ -858,7 +822,7 @@ table.element td {
 
 .dialogInner {
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr);
+  grid-template-rows: 48px minmax(0, 1fr);
   height: 100%;
 }
 
@@ -866,13 +830,25 @@ table.element td {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--rule);
 }
 
 .dialogTitle {
   font-size: 14px;
   font-weight: 600;
+}
+
+.dialogMeta {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.integrateBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .dialogBody {
@@ -931,6 +907,7 @@ table.element td {
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--paper);
+  box-shadow: 0 4px 12px rgba(20, 23, 26, 0.12);
 }
 
 .menuList button {
@@ -948,7 +925,7 @@ table.element td {
 }
 
 .integrate {
-  height: auto;
+  height: fit-content;
   max-height: 90vh;
 }
 
@@ -960,28 +937,11 @@ table.element td {
 .integrateBody {
   min-height: 0;
   overflow: auto;
-  padding: 14px 16px 16px;
-}
-
-.integrateBody p {
-  max-width: 76ch;
-  margin-bottom: 12px;
-}
-
-.integrateBody code {
-  padding: 1px 4px;
-  border-radius: 2px;
-  background: var(--rule-soft);
-}
-
-.integrateNote {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--ink-soft);
+  padding: 16px;
 }
 
 .code {
-  max-height: 44vh;
+  max-height: 64vh;
   overflow: auto;
   margin: 0;
   padding: 12px;
@@ -1012,12 +972,19 @@ table.element td {
   flex: 0 1 auto;
 }
 
-.topbar > .spacer {
-  flex: 1 1 0;
+/* The key gives way before the name does. */
+.topbar > .key {
+  flex: 0 1000 auto;
 }
 
-.segmented button {
-  white-space: nowrap;
+@media (max-width: 1240px) {
+  .topbar > .key {
+    display: none;
+  }
+}
+
+.topbar > .spacer {
+  flex: 1 1 0;
 }
 
 /* A file chooser is as wide as the browser makes it. Inside a panel it must not be wider than the panel. */

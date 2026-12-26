@@ -30,13 +30,12 @@ export function DataDrawer({
     <section className={styles.drawer} aria-label="Sample data">
       <div className={styles.drawerHead}>
         <span className={styles.drawerTitle}>Sample data</span>
-        {error ? (
+        {error && (
           <span className={styles.drawerError} role="alert">
             {error}
           </span>
-        ) : (
-          <span className={styles.drawerNote}>Used on the page and in previews. A host application sends its own data when it renders.</span>
         )}
+        <span className={styles.spacer} />
         <button className="btn" onClick={onClose}>
           Close
         </button>
@@ -103,7 +102,7 @@ export function PreviewDialog({ url, loading, onClose }: { url: string | null; l
   );
 }
 
-type Sample = { name: string; note: string; code: string };
+type Sample = { name: string; code: string };
 
 /** Ready-to-copy requests for this template, in the languages a host application is most likely written in. */
 function samplesFor(templateKey: string, sampleData: unknown): Sample[] {
@@ -114,25 +113,21 @@ function samplesFor(templateKey: string, sampleData: unknown): Sample[] {
   return [
     {
       name: "curl",
-      note: "From a terminal. The file that comes back is the PDF.",
       code: `curl -X POST <report-service-url>/api/v1/reports/render \\\n  -H "X-Api-Key: $REPORT_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -o ${templateKey}.pdf \\\n  -d @- <<'JSON'\n${body}\nJSON`,
     },
     {
       name: "C#",
-      note: "Any .NET version with HttpClient. Replace myData with what your application read from its own database.",
       code: `using var http = new HttpClient { BaseAddress = new Uri("<report-service-url>") };\nhttp.DefaultRequestHeaders.Add("X-Api-Key", apiKey);\n\nvar request = new { template = "${templateKey}", format = "pdf", timeZone = "${zone}", data = myData };\nusing var response = await http.PostAsJsonAsync("/api/v1/reports/render", request);\nresponse.EnsureSuccessStatusCode();\nawait File.WriteAllBytesAsync("${templateKey}.pdf", await response.Content.ReadAsByteArrayAsync());`,
     },
     {
       name: "JavaScript",
-      note: "On a server (Node.js 18 or newer). Do not call the service from a browser: the API key must stay secret.",
-      code: `const response = await fetch("<report-service-url>/api/v1/reports/render", {\n  method: "POST",\n  headers: { "X-Api-Key": process.env.REPORT_API_KEY, "Content-Type": "application/json" },\n  body: JSON.stringify({ template: "${templateKey}", format: "pdf", timeZone: "${zone}", data: myData }),\n});\nif (!response.ok) throw new Error((await response.json()).title);\nconst pdf = Buffer.from(await response.arrayBuffer());`,
+      code: `// On a server only: the API key must stay secret.\nconst response = await fetch("<report-service-url>/api/v1/reports/render", {\n  method: "POST",\n  headers: { "X-Api-Key": process.env.REPORT_API_KEY, "Content-Type": "application/json" },\n  body: JSON.stringify({ template: "${templateKey}", format: "pdf", timeZone: "${zone}", data: myData }),\n});\nif (!response.ok) throw new Error((await response.json()).title);\nconst pdf = Buffer.from(await response.arrayBuffer());`,
     },
     {
       name: "Many at once",
-      note: "One request, one document for each item. Ask for the job until it has finished, then download the archive.",
       code: `POST <report-service-url>/api/v1/jobs\n{\n  "template": "${templateKey}",\n  "format": "pdf",\n  "items": [\n    { "name": "first-document", "data": { } },\n    { "name": "second-document", "data": { } }\n  ]\n}\n\nGET <report-service-url>/api/v1/jobs/{id}          until "status" is "succeeded"\nGET <report-service-url>/api/v1/jobs/{id}/output   a zip with one file for each item`,
     },
-    { name: "The data it expects", note: "The template's sample data. Send your own in the same shape.", code: data },
+    { name: "Data", code: data },
   ];
 }
 
@@ -164,32 +159,26 @@ export function IntegrateDialog({
   const samples = samplesFor(templateKey, sampleData);
   const sample = samples[tab];
   return (
-    <dialog className={`${styles.dialog} ${styles.integrate}`} ref={dialog} onClose={onClose} aria-label="Use this report from an application">
+    <dialog className={`${styles.dialog} ${styles.integrate}`} ref={dialog} onClose={onClose} aria-label="Use from an application">
       <div className={styles.dialogInner}>
         <div className={styles.dialogHead}>
-          <span className={styles.dialogTitle}>Use this report from an application</span>
+          <span className={styles.dialogTitle}>Use from an application</span>
+          <span className={styles.dialogMeta}>{publishedVersion ? `Version ${publishedVersion}` : "Not published"}</span>
           <span className={styles.spacer} />
           <button className="btn" onClick={onClose}>
             Close
           </button>
         </div>
         <div className={styles.integrateBody}>
-          <p>
-            An application sends its own data with the key <code>{templateKey}</code> and gets the file back. Use <code>&quot;format&quot;: &quot;xlsx&quot;</code> for a spreadsheet.{" "}
-            {publishedVersion ? `Applications get version ${publishedVersion}, the latest published.` : "Publish the template first: applications get the latest published version, never the draft."}
-          </p>
-          <div className={styles.segmented} role="group" aria-label="Examples">
-            {samples.map((entry, index) => (
-              <button key={entry.name} aria-pressed={tab === index} onClick={() => setTab(index)}>
-                {entry.name}
-              </button>
-            ))}
-          </div>
-          <p className={styles.integrateNote}>{sample.note}</p>
-          <pre className={styles.code} tabIndex={0}>
-            {sample.code}
-          </pre>
-          <div className={styles.layerActions}>
+          <div className={styles.integrateBar}>
+            <div className={styles.segmented} role="group" aria-label="Examples">
+              {samples.map((entry, index) => (
+                <button key={entry.name} aria-pressed={tab === index} onClick={() => setTab(index)}>
+                  {entry.name}
+                </button>
+              ))}
+            </div>
+            <span className={styles.spacer} />
             <button
               className="btn"
               onClick={() => {
@@ -199,9 +188,9 @@ export function IntegrateDialog({
               {copied === tab ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className={styles.integrateNote}>
-            Replace &lt;report-service-url&gt; with the address of your reporting service, and keep the API key in your secret store.
-          </p>
+          <pre className={styles.code} tabIndex={0}>
+            {sample.code}
+          </pre>
         </div>
       </div>
     </dialog>

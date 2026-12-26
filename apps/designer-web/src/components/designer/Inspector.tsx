@@ -2,16 +2,17 @@
 
 import { useState, type Dispatch, type RefObject } from "react";
 import type { AssetInfo, FontInfo } from "@/lib/api";
-import { BAND_NAMES, DEFAULT_BAND_HEIGHT, MIN_BAND_HEIGHT, bandOfType, bodySpace, hasPageNumbers, maxBandHeight, type RepeatingBand } from "@/lib/bands";
+import { BAND_NAMES, DEFAULT_BAND_HEIGHT, MIN_BAND_HEIGHT, bandOfType, hasPageNumbers, maxBandHeight, type RepeatingBand } from "@/lib/bands";
 import { DEFAULT_STROKE, FALLBACK_STYLE, resolveStyle } from "@/lib/elementCss";
 import { findElement, type Action, type EditorState } from "@/lib/editorState";
 import { fieldPaths, fieldTree, findValue, listPaths, rowsAt, singleField, type FieldNode } from "@/lib/fields";
 import { FORMAT_PRESETS, exampleOf, formatSuits, formatValue, parseFormat, plainText } from "@/lib/formats";
-import { pageSize, printableArea, snap, tidy } from "@/lib/geometry";
+import { pageSize, snap, tidy } from "@/lib/geometry";
 import { TABLE_DEFAULTS, columnWidths, headerHeight, newColumn, rowHeight, tableFor, tableTextStyles, type TableColumn } from "@/lib/tableCss";
 import { TOTAL_NAMES, type TotalKind } from "@/lib/totals";
 import type { ImageElement, LineElement, Page, RectangleElement, TableElement, TextElement, TextStyle } from "@/lib/types/template";
 import styles from "./designer.module.css";
+import { SectionHead } from "./LeftRail";
 
 type Props = {
   state: EditorState;
@@ -37,9 +38,9 @@ export function Inspector({ state, dispatch, assets, fonts, onUploadFont, textIn
       ) : element?.type === "image" ? (
         <ImageProperties state={state} element={element} dispatch={dispatch} assets={assets} />
       ) : element?.type === "line" ? (
-        <LineProperties state={state} element={element} dispatch={dispatch} />
+        <LineProperties element={element} dispatch={dispatch} />
       ) : element?.type === "rectangle" ? (
-        <RectangleProperties state={state} element={element} dispatch={dispatch} />
+        <RectangleProperties element={element} dispatch={dispatch} />
       ) : element?.type === "table" ? (
         <TableProperties state={state} element={element} dispatch={dispatch} />
       ) : (
@@ -49,28 +50,17 @@ export function Inspector({ state, dispatch, assets, fonts, onUploadFont, textIn
   );
 }
 
-/** Says which band the selected element is in, since its Y is measured from the top of that band. */
-function BandNote({ state, id }: { state: EditorState; id: string }) {
-  const band = findElement(state.template, id)?.band;
-  if (!band || state.template.bands.length < 2) return null;
-  const name = BAND_NAMES[band.type].toLowerCase();
+/** The name of what is selected, with what can be done to it as a whole. */
+function ElementHead({ title, id, dispatch }: { title: string; id: string; dispatch: Dispatch<Action> }) {
   return (
-    <p className={styles.sectionHint}>
-      In the {name}. Y is measured from the top of the {name}.{band.type !== "body" && " Drag it across a boundary to move it to another band."}
-    </p>
-  );
-}
-
-function ElementActions({ id, dispatch }: { id: string; dispatch: Dispatch<Action> }) {
-  return (
-    <div className={styles.layerActions}>
-      <button className="btn" onClick={() => dispatch({ type: "duplicateElement", id })}>
+    <SectionHead title={title}>
+      <button className="btn btn-quiet" title="Ctrl+D" onClick={() => dispatch({ type: "duplicateElement", id })}>
         Duplicate
       </button>
-      <button className="btn" onClick={() => dispatch({ type: "removeElement", id })}>
+      <button className="btn btn-quiet" title="Delete" onClick={() => dispatch({ type: "removeElement", id })}>
         Delete
       </button>
-    </div>
+    </SectionHead>
   );
 }
 
@@ -87,7 +77,7 @@ function ImageProperties({ state, element, dispatch, assets }: Pick<Props, "stat
   return (
     <>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Image</h2>
+        <ElementHead title="Image" id={id} dispatch={dispatch} />
         <div className={styles.toggles} role="group" aria-label="Where the image comes from">
           <Toggle pressed={fromLibrary} onChange={() => !fromLibrary && assets?.[0] && set({ source: { kind: "asset", value: assets[0].key } }, "source")}>
             From the library
@@ -111,7 +101,7 @@ function ImageProperties({ state, element, dispatch, assets }: Pick<Props, "stat
           </label>
         ) : (
           <label className={styles.field}>
-            <span className={styles.fieldLabel}>Data field holding the image</span>
+            <span className={styles.fieldLabel}>Data field</span>
             <select className="input" value={element.source.value} onChange={(event) => set({ source: { kind: "field", value: event.target.value } }, "source")}>
               {!fields.includes(element.source.value) && <option value={element.source.value}>{element.source.value}</option>}
               {fields.map((path) => (
@@ -122,16 +112,11 @@ function ImageProperties({ state, element, dispatch, assets }: Pick<Props, "stat
             </select>
           </label>
         )}
-        <p className={styles.sectionHint}>
-          {!inLibrary
-            ? "This image is not in the library, so its place will print empty. Upload it, or pick another."
-            : fromLibrary
-              ? asset
-                ? `${asset.fileName}, ${asset.width} × ${asset.height} px.`
-                : "Pick an image from the library on the left."
-              : "The application sends the picture inline with its data, as a PNG or JPEG. Use this for photos and signatures that differ per record."}
-        </p>
-        <p className={styles.elementId}>Element id: {id}</p>
+        {!inLibrary && (
+          <p className={styles.fieldProblem} role="alert">
+            Not in the library, so its place prints empty.
+          </p>
+        )}
       </section>
 
       <section className={styles.section}>
@@ -144,25 +129,23 @@ function ImageProperties({ state, element, dispatch, assets }: Pick<Props, "stat
         </div>
         {asset && (
           <button className="btn" onClick={() => set({ height: Math.max(2, tidy(snap((element.width * asset.height) / asset.width))) }, "proportions")}>
-            Match the picture&apos;s proportions
+            Match proportions
           </button>
         )}
-        <BandNote state={state} id={id} />
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>When the picture and the box differ in shape</h2>
+        <h2 className={styles.sectionTitle}>Fit</h2>
         <select
           className="input"
-          aria-label="When the picture and the box differ in shape"
+          aria-label="Fit"
           value={element.fit ?? "contain"}
           onChange={(event) => set({ fit: event.target.value as ImageElement["fit"] }, "fit")}
         >
-          <option value="contain">Show the whole picture</option>
-          <option value="cover">Fill the box, trimming the edges</option>
-          <option value="stretch">Stretch to the box</option>
+          <option value="contain">Whole picture</option>
+          <option value="cover">Fill and crop</option>
+          <option value="stretch">Stretch</option>
         </select>
-        <ElementActions id={id} dispatch={dispatch} />
       </section>
     </>
   );
@@ -180,7 +163,7 @@ function leafPaths(nodes: FieldNode[]): string[] {
 
 // ---------------------------------------------------------------------- line
 
-function LineProperties({ state, element, dispatch }: Pick<Props, "state" | "dispatch"> & { element: LineElement }) {
+function LineProperties({ element, dispatch }: Pick<Props, "dispatch"> & { element: LineElement }) {
   const id = element.id;
   const set = (patch: Partial<LineElement>, field: string) => dispatch({ type: "updateElement", id, patch, editKey: `${id}:${field}` });
   const stroke = { ...DEFAULT_STROKE, ...element.stroke };
@@ -189,7 +172,7 @@ function LineProperties({ state, element, dispatch }: Pick<Props, "state" | "dis
   return (
     <>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Line</h2>
+        <ElementHead title="Line" id={id} dispatch={dispatch} />
         <div className={styles.toggles} role="group" aria-label="Direction">
           <Toggle pressed={element.direction === "horizontal"} onChange={() => set({ direction: "horizontal" }, "direction")}>
             Horizontal
@@ -203,8 +186,6 @@ function LineProperties({ state, element, dispatch }: Pick<Props, "state" | "dis
           <NumberField label="Y" unit="mm" value={element.y} onCommit={(y) => set({ y }, "y")} />
           <NumberField label="Length" unit="mm" min={2} value={element.length} onCommit={(length) => set({ length }, "length")} />
         </div>
-        <BandNote state={state} id={id} />
-        <p className={styles.elementId}>Element id: {id}</p>
       </section>
 
       <section className={styles.section}>
@@ -229,7 +210,6 @@ function LineProperties({ state, element, dispatch }: Pick<Props, "state" | "dis
             <ColourText value={stroke.color} onCommit={(color) => setStroke({ color }, "color")} />
           </div>
         </div>
-        <ElementActions id={id} dispatch={dispatch} />
       </section>
     </>
   );
@@ -240,7 +220,7 @@ function LineProperties({ state, element, dispatch }: Pick<Props, "state" | "dis
 /** The fill a rectangle takes when its fill is switched on: a light grey that text stays readable on. */
 const DEFAULT_FILL = "#e8ecf0";
 
-function RectangleProperties({ state, element, dispatch }: Pick<Props, "state" | "dispatch"> & { element: RectangleElement }) {
+function RectangleProperties({ element, dispatch }: Pick<Props, "dispatch"> & { element: RectangleElement }) {
   const id = element.id;
   const set = (patch: Partial<RectangleElement>, field: string) => dispatch({ type: "updateElement", id, patch, editKey: `${id}:${field}` });
   const stroke = { ...DEFAULT_STROKE, ...element.stroke };
@@ -249,15 +229,13 @@ function RectangleProperties({ state, element, dispatch }: Pick<Props, "state" |
   return (
     <>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Rectangle</h2>
+        <ElementHead title="Rectangle" id={id} dispatch={dispatch} />
         <div className={styles.grid2}>
           <NumberField label="X" unit="mm" value={element.x} onCommit={(x) => set({ x }, "x")} />
           <NumberField label="Y" unit="mm" value={element.y} onCommit={(y) => set({ y }, "y")} />
           <NumberField label="Width" unit="mm" min={2} value={element.width} onCommit={(width) => set({ width }, "width")} />
           <NumberField label="Height" unit="mm" min={2} value={element.height} onCommit={(height) => set({ height }, "height")} />
         </div>
-        <BandNote state={state} id={id} />
-        <p className={styles.elementId}>Element id: {id}</p>
       </section>
 
       <section className={styles.section}>
@@ -283,14 +261,13 @@ function RectangleProperties({ state, element, dispatch }: Pick<Props, "state" |
           </div>
         </div>
         <NumberField label="Corner radius" unit="mm" min={0} max={100} value={element.radius ?? 0} onCommit={(radius) => set({ radius }, "radius")} />
-        <p className={styles.sectionHint}>The border is drawn inside the box. A thickness of 0 leaves it out.</p>
       </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Fill</h2>
         <label className={styles.check}>
           <input type="checkbox" checked={Boolean(element.fill)} onChange={(event) => set({ fill: event.target.checked ? DEFAULT_FILL : undefined }, "fill")} />
-          Fill the box with a colour
+          Fill colour
         </label>
         {element.fill && (
           <div className={styles.colorRow}>
@@ -298,10 +275,6 @@ function RectangleProperties({ state, element, dispatch }: Pick<Props, "state" |
             <ColourText value={element.fill} onCommit={(fill) => set({ fill }, "fill")} />
           </div>
         )}
-        <p className={styles.sectionHint}>
-          {element.fill ? "A filled box hides what lies behind it. Use Send back in Layers to put it under the text." : "Without a fill, what lies behind the box shows through."}
-        </p>
-        <ElementActions id={id} dispatch={dispatch} />
       </section>
     </>
   );
@@ -367,9 +340,9 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
   return (
     <>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Table</h2>
+        <ElementHead title="Table" id={id} dispatch={dispatch} />
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>One row for every entry of</span>
+          <span className={styles.fieldLabel}>Rows from</span>
           <select className="input" value={element.data} onChange={(event) => set({ data: event.target.value }, "data")}>
             {!lists.includes(element.data) && <option value={element.data}>{element.data} (not in the sample data)</option>}
             {lists.map((path) => (
@@ -379,18 +352,11 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
             ))}
           </select>
         </label>
-        <p className={styles.sectionHint}>
-          {lists.includes(element.data)
-            ? `The sample data has ${rows.length === 1 ? "1 entry" : `${rows.length} entries`}. The PDF prints a row for every entry it is sent, on as many pages as they need.`
-            : "The sample data has no list with this name, so the page shows no rows. Add one with Edit sample data."}
-        </p>
         <div className={styles.grid2}>
           <NumberField label="X" unit="mm" value={element.x} onCommit={(x) => set({ x }, "x")} />
           <NumberField label="Y" unit="mm" value={element.y} onCommit={(y) => set({ y }, "y")} />
           <NumberField label="Width" unit="mm" min={10} value={element.width} onCommit={(width) => set({ width }, "width")} />
         </div>
-        <p className={styles.sectionHint}>What lies below the table on the page moves down as the table grows, and keeps its distance from the last row.</p>
-        <p className={styles.elementId}>Element id: {id}</p>
       </section>
 
       <section className={styles.section}>
@@ -410,16 +376,16 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
             {openColumn === column.id && (
               <div className={styles.columnEditor}>
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>This is</span>
+                  <span className={styles.fieldLabel}>Type</span>
                   <select className="input" value={column.kind} onChange={(event) => setKind(index, event.target.value as "value" | "pivot")}>
-                    <option value="value">One column</option>
-                    <option value="pivot">A column for each entry of a field</option>
+                    <option value="value">Single column</option>
+                    <option value="pivot">Column per entry</option>
                   </select>
                 </label>
                 {column.kind === "pivot" && (
                   <>
                     <label className={styles.field}>
-                      <span className={styles.fieldLabel}>The entries come from</span>
+                      <span className={styles.fieldLabel}>Entries from</span>
                       <select className="input" value={column.over} onChange={(event) => patchColumn(index, { over: event.target.value } as Partial<TableColumn>, "over")}>
                         {!entryFields.includes(column.over) && <option value={column.over}>{column.over} (not in the first row)</option>}
                         {entryFields.map((path) => (
@@ -430,7 +396,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                       </select>
                     </label>
                     <label className={styles.field}>
-                      <span className={styles.fieldLabel}>Title over the columns</span>
+                      <span className={styles.fieldLabel}>Title above columns</span>
                       <input
                         className="input"
                         value={column.title ?? ""}
@@ -439,10 +405,6 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                         onChange={(event) => patchColumn(index, { title: event.target.value === "" ? undefined : event.target.value } as Partial<TableColumn>, "title")}
                       />
                     </label>
-                    <p className={styles.formatExample} style={{ marginBottom: 10 }}>
-                      One column is made for each entry: each day, each product. In the texts below, {"{{key}}"} is the entry&apos;s name and {"{{value}}"} is
-                      what it holds.
-                    </p>
                   </>
                 )}
                 <label className={styles.field}>
@@ -450,14 +412,14 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                   <input className="input" value={column.header} maxLength={500} onChange={(event) => patchColumn(index, { header: event.target.value }, "header")} />
                 </label>
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Each row shows</span>
+                  <span className={styles.fieldLabel}>Value</span>
                   <input
                     className="input"
                     value={column.value}
                     maxLength={2000}
                     spellCheck={false}
                     list={`${id}-row-fields`}
-                    placeholder="{{field}} from the row, or {{#}} for its number"
+                    placeholder="{{field}}"
                     onChange={(event) => patchColumn(index, { value: event.target.value }, "value")}
                   />
                 </label>
@@ -474,14 +436,15 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                 </div>
                 <FormatField text={column.value} format={column.format} sampleData={rows[0]} onChange={(format) => patchColumn(index, { format }, "format")} />
                 <label className={styles.field} style={{ marginTop: 10 }}>
-                  <span className={styles.fieldLabel}>In the total row</span>
+                  <span className={styles.fieldLabel}>Total</span>
                   <select
                     className="input"
                     value={column.total ?? ""}
                     disabled={singleField(column.value) === null}
+                    title={singleField(column.value) === null ? "Needs a value with one field" : undefined}
                     onChange={(event) => setTotal(index, (event.target.value || undefined) as TotalKind | undefined)}
                   >
-                    <option value="">Nothing</option>
+                    <option value="">None</option>
                     {(Object.keys(TOTAL_NAMES) as TotalKind[]).map((kind) => (
                       <option key={kind} value={kind}>
                         {TOTAL_NAMES[kind]}
@@ -489,11 +452,6 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                     ))}
                   </select>
                 </label>
-                {singleField(column.value) === null && (
-                  <p className={styles.formatExample} style={{ marginBottom: 10 }}>
-                    A total needs a column that shows one field and nothing else, such as {"{{amount}}"}.
-                  </p>
-                )}
                 <div className={styles.layerActions} style={{ margin: "8px 0" }}>
                   <button className="btn" disabled={index === 0} onClick={() => moveColumn(index, -1)}>
                     Move left
@@ -519,7 +477,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
           </div>
         ))}
         <datalist id={`${id}-row-fields`}>
-          <option value="{{#}}" label="The number of the row" />
+          <option value="{{#}}" label="Row number" />
           {leafPaths(fieldTree(rows[0])).map((path) => (
             <option key={path} value={`{{${path}}}`} />
           ))}
@@ -545,18 +503,17 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
               setColumns(fresh.columns as TableColumn[], "columns.fromData");
             }}
           >
-            Columns from the data
+            Columns from data
           </button>
         </div>
       </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Groups</h2>
-        {groups.length === 0 && <p className={styles.sectionHint}>Rows with the same value of a field can be printed together, under a heading and above a subtotal.</p>}
         {groups.map((group, index) => (
           <div key={index} className={styles.columnEditor} style={{ paddingBottom: 8 }}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>{index === 0 ? "Group the rows by" : "Then, inside each group, by"}</span>
+              <span className={styles.fieldLabel}>{index === 0 ? "Group by" : "Then by"}</span>
               <select className="input" value={group.field} onChange={(event) => patchGroup(index, { field: event.target.value }, "field")}>
                 {!rowFields.includes(group.field) && <option value={group.field}>{group.field} (not in the first row)</option>}
                 {rowFields.map((path) => (
@@ -568,7 +525,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
             </label>
             <label className={styles.check}>
               <input type="checkbox" checked={group.header !== ""} onChange={(event) => patchGroup(index, { header: event.target.checked ? undefined : "" }, "header")} />
-              A heading above each group
+              Heading
             </label>
             {group.header !== "" && (
               <label className={styles.field}>
@@ -585,7 +542,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
             )}
             <label className={styles.check}>
               <input type="checkbox" checked={group.subtotal === true} onChange={(event) => patchGroup(index, { subtotal: event.target.checked ? true : undefined }, "subtotal")} />
-              A subtotal after each group
+              Subtotal
             </label>
             {group.subtotal === true && (
               <label className={styles.field}>
@@ -606,7 +563,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                 checked={group.pageBreakAfter === true}
                 onChange={(event) => patchGroup(index, { pageBreakAfter: event.target.checked ? true : undefined }, "pageBreakAfter")}
               />
-              A new page after each group
+              Page break after
             </label>
             <button
               className="btn"
@@ -617,22 +574,17 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
                 )
               }
             >
-              Remove this group
+              Remove
             </button>
           </div>
         ))}
-        {groups.some((group) => group.subtotal === true) && !columns.some((column) => column.total) && (
-          <p className={styles.formatExample} style={{ marginBottom: 10 }}>
-            A subtotal adds up the columns that have a total. Open a column and choose what it shows in the total row.
-          </p>
-        )}
         <div className={styles.layerActions}>
           <button
             className="btn"
             disabled={groups.length >= 5 || rowFields.length === 0}
             onClick={() => setGroups([...groups, { field: rowFields.find((path) => !groups.some((group) => group.field === path)) ?? rowFields[0] }], "groups.add")}
           >
-            {groups.length === 0 ? "Group the rows" : "Add a group inside"}
+            Add group
           </button>
         </div>
       </section>
@@ -641,7 +593,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
         <h2 className={styles.sectionTitle}>Total row</h2>
         <label className={styles.check}>
           <input type="checkbox" checked={element.grandTotal === true} onChange={(event) => set({ grandTotal: event.target.checked ? true : undefined }, "grandTotal")} />
-          A total row after the last row
+          Show total row
         </label>
         {element.grandTotal === true && (
           <label className={styles.field}>
@@ -655,13 +607,6 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
             />
           </label>
         )}
-        <p className={styles.sectionHint}>
-          {element.grandTotal !== true
-            ? "Open a column and choose what it shows in the total row: a sum, a count, an average, the lowest or the highest."
-            : columns.some((column) => column.total)
-              ? "Totals are added up exactly, with no rounding until they are shown. The row stays with the last row above it."
-              : "No column has a total yet. Open a column and choose what it shows in the total row."}
-        </p>
       </section>
 
       <section className={styles.section}>
@@ -669,8 +614,8 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Lines</span>
           <select className="input" value={element.lines ?? TABLE_DEFAULTS.lines} onChange={(event) => set({ lines: event.target.value as TableElement["lines"] }, "lines")}>
-            <option value="rows">Under the header and every row</option>
-            <option value="grid">Around every cell</option>
+            <option value="rows">Rows</option>
+            <option value="grid">Grid</option>
             <option value="none">None</option>
           </select>
         </label>
@@ -701,7 +646,7 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
           <NumberField label="Header height" unit="mm" min={2} max={200} value={headerHeight(element)} onCommit={(value) => set({ headerHeight: value }, "headerHeight")} />
           <NumberField label="Row height" unit="mm" min={2} max={200} value={rowHeight(element)} onCommit={(value) => set({ rowHeight: value }, "rowHeight")} />
           <NumberField
-            label="Space in cells"
+            label="Cell padding"
             unit="mm"
             min={0}
             max={20}
@@ -738,20 +683,18 @@ function TableProperties({ state, element, dispatch }: Pick<Props, "state" | "di
         </label>
         <label className={styles.check}>
           <input type="checkbox" checked={Boolean(element.headerFill)} onChange={(event) => set({ headerFill: event.target.checked ? DEFAULT_FILL : undefined }, "headerFill")} />
-          Shade the header row
+          Header fill
         </label>
         {element.headerFill && (
           <div className={styles.colorRow} style={{ marginBottom: 10 }}>
-            <input type="color" aria-label="Header shade" value={element.headerFill} onChange={(event) => set({ headerFill: event.target.value }, "headerFill")} />
+            <input type="color" aria-label="Header fill colour" value={element.headerFill} onChange={(event) => set({ headerFill: event.target.value }, "headerFill")} />
             <ColourText value={element.headerFill} onCommit={(headerFill) => set({ headerFill }, "headerFill")} />
           </div>
         )}
         <label className={styles.check}>
           <input type="checkbox" checked={element.repeatHeader !== false} onChange={(event) => set({ repeatHeader: event.target.checked }, "repeatHeader")} />
-          Print the header row on every page
+          Repeat header on every page
         </label>
-        <p className={styles.sectionHint}>A row is never cut in two by a page break. A row grows when its text needs more than one line.</p>
-        <ElementActions id={id} dispatch={dispatch} />
       </section>
     </>
   );
@@ -769,7 +712,7 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
   return (
     <>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Text</h2>
+        <ElementHead title="Text" id={id} dispatch={dispatch} />
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Content</span>
           <textarea
@@ -778,20 +721,17 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
             rows={3}
             value={element.text}
             onChange={(event) => set({ text: event.target.value }, "text")}
-            placeholder="Type text, or drag a data field here from the left"
           />
         </label>
-        <p className={styles.sectionHint}>
-          {"Write {{field.name}} to print a value from the data."}
-          {inRepeatingBand
-            ? " {{page}} and {{pages}} print the page number and the number of pages."
-            : hasPageNumbers(element.text) && " {{page}} and {{pages}} print only in the header or the footer, so here they print nothing."}
-        </p>
-        <p className={styles.elementId}>Element id: {id}</p>
+        {!inRepeatingBand && hasPageNumbers(element.text) && (
+          <p className={styles.fieldProblem} role="alert">
+            Page numbers print only in the header or footer.
+          </p>
+        )}
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Numbers and dates</h2>
+        <h2 className={styles.sectionTitle}>Format</h2>
         <FormatField text={element.text} format={element.format} sampleData={state.template.sampleData} onChange={(format) => set({ format }, "format")} />
       </section>
 
@@ -803,7 +743,6 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
           <NumberField label="Width" unit="mm" min={2} value={element.width} onCommit={(width) => set({ width }, "width")} />
           <NumberField label="Height" unit="mm" min={2} value={element.height} onCommit={(height) => set({ height }, "height")} />
         </div>
-        <BandNote state={state} id={id} />
       </section>
 
       <section className={styles.section}>
@@ -811,7 +750,7 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Font</span>
           <select className="input" value={element.style?.fontFamily ?? ""} onChange={(event) => setStyle({ fontFamily: event.target.value || undefined }, "fontFamily")}>
-            <option value="">The template&apos;s font ({state.template.defaultStyle?.fontFamily ?? FALLBACK_STYLE.fontFamily})</option>
+            <option value="">Template font ({state.template.defaultStyle?.fontFamily ?? FALLBACK_STYLE.fontFamily})</option>
             {[...new Set([...familiesOf(fonts), ...(element.style?.fontFamily ? [element.style.fontFamily] : [])])].map((family) => (
               <option key={family} value={family}>
                 {family}
@@ -844,7 +783,7 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
           </select>
         </label>
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>Vertical position</span>
+          <span className={styles.fieldLabel}>Vertical align</span>
           <select
             className="input"
             value={style.verticalAlign}
@@ -867,17 +806,16 @@ function TextProperties({ state, element, dispatch, fonts, textInput }: Pick<Pro
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>When the text does not fit</h2>
+        <h2 className={styles.sectionTitle}>Overflow</h2>
         <select
           className="input"
-          aria-label="When the text does not fit"
+          aria-label="Overflow"
           value={element.overflow ?? "clip"}
           onChange={(event) => set({ overflow: event.target.value as TextElement["overflow"] }, "overflow")}
         >
-          <option value="clip">Hide what does not fit</option>
-          <option value="grow">Grow downwards</option>
+          <option value="clip">Clip</option>
+          <option value="grow">Grow</option>
         </select>
-        <ElementActions id={id} dispatch={dispatch} />
       </section>
     </>
   );
@@ -903,7 +841,7 @@ function FormatField({ text, format, sampleData, onChange }: { text: string; for
   return (
     <>
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>Show values as</span>
+        <span className={styles.fieldLabel}>Preset</span>
         <select
           className="input"
           value={current}
@@ -913,7 +851,7 @@ function FormatField({ text, format, sampleData, onChange }: { text: string; for
           }}
         >
           <option value="">As sent</option>
-          {current && !isPreset && <option value={current}>Your own pattern</option>}
+          {current && !isPreset && <option value={current}>Custom</option>}
           {FORMAT_GROUPS.map((group) => (
             <optgroup key={group} label={group}>
               {FORMAT_PRESETS.filter((preset) => preset.group === group).map((preset) => (
@@ -932,7 +870,7 @@ function FormatField({ text, format, sampleData, onChange }: { text: string; for
           value={shown}
           maxLength={100}
           spellCheck={false}
-          placeholder="#,##0.00 or dd/MM/yyyy"
+          placeholder="#,##0.00"
           aria-invalid={parsed !== null && !parsed.ok}
           onChange={(event) => {
             const text = event.target.value;
@@ -947,23 +885,13 @@ function FormatField({ text, format, sampleData, onChange }: { text: string; for
         <p className={styles.fieldProblem} role="alert">
           {parsed.problem}
         </p>
-      ) : parsed?.ok && path === undefined ? (
-        <p className={styles.formatExample}>A format changes values from the data. This text has none yet.</p>
-      ) : parsed?.ok && path !== undefined ? (
-        formatSuits(parsed.format, value) ? (
+      ) : (
+        parsed?.ok &&
+        path !== undefined && (
           <p className={styles.formatExample}>
-            {plainText(value)} prints as <strong>{formatValue(parsed.format, value)}</strong>
-          </p>
-        ) : (
-          <p className={styles.formatExample}>
-            This is a pattern for {parsed.format.kind === "number" ? "numbers" : "dates"}. In the sample data, {path} is{" "}
-            {plainText(value) === "" ? "empty" : `“${plainText(value)}”`}, so it prints as sent.
+            {plainText(value) || "Empty"} prints as <strong>{formatSuits(parsed.format, value) ? formatValue(parsed.format, value) : "sent"}</strong>
           </p>
         )
-      ) : (
-        <p className={styles.sectionHint}>
-          Use # and 0 for numbers, as in #,##0.00. Use d, M and y for dates, as in dd/MM/yyyy. A date must arrive as 2026-12-24.
-        </p>
       )}
     </>
   );
@@ -999,10 +927,10 @@ function FontSettings({ state, dispatch, fonts, onUploadFont }: Pick<Props, "sta
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Font</h2>
-      <label className={styles.field}>
-        <span className={styles.fieldLabel}>Font of the template</span>
+      <div className={styles.field}>
         <select
           className="input"
+          aria-label="Template font"
           value={standard}
           onChange={(event) => dispatch({ type: "setDefaultStyle", patch: { fontFamily: event.target.value === FALLBACK_STYLE.fontFamily ? undefined : event.target.value }, editKey: "defaultStyle.fontFamily" })}
         >
@@ -1012,29 +940,28 @@ function FontSettings({ state, dispatch, fonts, onUploadFont }: Pick<Props, "sta
             </option>
           ))}
         </select>
-      </label>
-      <p className={styles.sectionHint}>Every text uses it unless it has a font of its own. Noto Sans Bengali sets Bengali script.</p>
+      </div>
       {!adding ? (
-        <button className="btn" style={{ marginTop: 10 }} onClick={() => setAdding(true)}>
+        <button className="btn" onClick={() => setAdding(true)}>
           Upload a font
         </button>
       ) : (
-        <div className={styles.columnEditor} style={{ marginTop: 10, paddingBottom: 8 }}>
+        <div className={styles.columnEditor}>
           <label className={styles.field}>
-            <span className={styles.fieldLabel}>Name of the font family</span>
+            <span className={styles.fieldLabel}>Family name</span>
             <input className="input" value={family} maxLength={100} placeholder="Corporate Sans" onChange={(event) => setFamily(event.target.value)} />
           </label>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Font file</span>
-            <input className={styles.fileChooser} type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Font file to upload" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+            <input className={styles.fileChooser} type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Font file to upload" title="TTF, OTF, WOFF or WOFF2, up to 5 MB" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
           </label>
           <label className={styles.check}>
             <input type="checkbox" checked={bold} onChange={(event) => setBold(event.target.checked)} />
-            This file is the bold face
+            Bold
           </label>
           <label className={styles.check}>
             <input type="checkbox" checked={italic} onChange={(event) => setItalic(event.target.checked)} />
-            This file is the italic face
+            Italic
           </label>
           {problem && (
             <p className={styles.fieldProblem} style={{ marginTop: 0 }} role="alert">
@@ -1049,10 +976,6 @@ function FontSettings({ state, dispatch, fonts, onUploadFont }: Pick<Props, "sta
               Cancel
             </button>
           </div>
-          <p className={styles.sectionHint}>
-            TrueType, OpenType, WOFF or WOFF2, up to 5 MB. Upload the regular face first, then the bold one under the same name. A font is never replaced, so published
-            reports keep printing the same. Upload only fonts your organisation has the right to use.
-          </p>
         </div>
       )}
     </section>
@@ -1062,7 +985,6 @@ function FontSettings({ state, dispatch, fonts, onUploadFont }: Pick<Props, "sta
 function PageProperties({ state, dispatch, fonts, onUploadFont }: Pick<Props, "state" | "dispatch" | "fonts" | "onUploadFont">) {
   const { template } = state;
   const page = template.page;
-  const area = printableArea(page);
   const setPage = (patch: Partial<Page>, field: string) => dispatch({ type: "setPage", patch, editKey: `page:${field}` });
   const setMargin = (side: keyof Page["margins"], value: number) => setPage({ margins: { ...page.margins, [side]: value } }, `margin.${side}`);
 
@@ -1074,7 +996,6 @@ function PageProperties({ state, dispatch, fonts, onUploadFont }: Pick<Props, "s
           <span className={styles.fieldLabel}>Name</span>
           <input className="input" value={template.name} maxLength={200} onChange={(event) => dispatch({ type: "setName", name: event.target.value })} />
         </label>
-        <p className={styles.sectionHint}>Host applications call this template by its key, {template.key}. The key never changes.</p>
       </section>
 
       <section className={styles.section}>
@@ -1095,7 +1016,7 @@ function PageProperties({ state, dispatch, fonts, onUploadFont }: Pick<Props, "s
             <option value="A4">A4, 210 × 297 mm</option>
             <option value="Letter">Letter, 215.9 × 279.4 mm</option>
             <option value="Legal">Legal, 215.9 × 355.6 mm</option>
-            <option value="Custom">Your own size</option>
+            <option value="Custom">Custom</option>
           </select>
         </label>
         {page.size === "Custom" && (
@@ -1122,9 +1043,6 @@ function PageProperties({ state, dispatch, fonts, onUploadFont }: Pick<Props, "s
           <NumberField label="Left" unit="mm" min={0} max={100} value={page.margins.left} onCommit={(value) => setMargin("left", value)} />
           <NumberField label="Right" unit="mm" min={0} max={100} value={page.margins.right} onCommit={(value) => setMargin("right", value)} />
         </div>
-        <p className={styles.sectionHint}>
-          Printable area {trim(area.width)} × {trim(area.height)} mm. Element positions are measured from its top-left corner.
-        </p>
       </section>
 
       <FontSettings state={state} dispatch={dispatch} fonts={fonts} onUploadFont={onUploadFont} />
@@ -1133,16 +1051,6 @@ function PageProperties({ state, dispatch, fonts, onUploadFont }: Pick<Props, "s
         <h2 className={styles.sectionTitle}>Header and footer</h2>
         <BandSetting state={state} dispatch={dispatch} type="pageHeader" />
         <BandSetting state={state} dispatch={dispatch} type="pageFooter" />
-        <p className={styles.sectionHint}>
-          They print on every page. The body has the {trim(bodySpace(template))} mm between them, and runs on to more pages when it needs to.
-        </p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Nothing is selected</h2>
-        <p className={styles.sectionHint}>
-          Select an element on the page to change it. New text uses {FALLBACK_STYLE.fontFamily}, {FALLBACK_STYLE.fontSize} pt.
-        </p>
       </section>
     </>
   );
@@ -1157,7 +1065,7 @@ function BandSetting({ state, dispatch, type }: Pick<Props, "state" | "dispatch"
   const held = band?.elements.length ?? 0;
   return (
     <div className={styles.bandSetting}>
-      <label className={styles.check}>
+      <label className={styles.check} title={held > 0 ? `Turning it off deletes ${held === 1 ? "the element" : `the ${held} elements`} in it` : undefined}>
         <input
           type="checkbox"
           checked={band !== null}
@@ -1175,11 +1083,6 @@ function BandSetting({ state, dispatch, type }: Pick<Props, "state" | "dispatch"
             value={band.height}
             onCommit={(height) => dispatch({ type: "setBand", band: type, height, editKey: `band:${type}` })}
           />
-          {held > 0 && (
-            <p className={styles.bandWarning}>
-              Turning the {name.toLowerCase()} off deletes the {held === 1 ? "element" : `${held} elements`} in it. Undo brings {held === 1 ? "it" : "them"} back.
-            </p>
-          )}
         </>
       )}
     </div>

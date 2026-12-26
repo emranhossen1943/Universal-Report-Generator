@@ -6,19 +6,19 @@
 :root {
   --desk: #dce0e5;
   --paper: #ffffff;
-  --panel: #f6f7f8;
-  --rule: #cbd1d8;
-  --rule-soft: #e4e7eb;
+  --panel: #f4f5f7;
+  --rule: #d5dae0;
+  --rule-soft: #e9ecef;
   --ink: #14171a;
   --ink-soft: #55606b;
-  --ink-faint: #8c959f;
+  --ink-faint: #6e7781;
   --cyan: #0093c9;
   --cyan-wash: rgba(0, 147, 201, 0.14);
   --magenta: #d4127f;
   --yellow: #f2c200;
   --red: #b3261e;
   --red-wash: #fbeceb;
-  --radius: 3px;
+  --radius: 4px;
   --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 }
 
@@ -75,6 +75,7 @@ p {
   border-radius: var(--radius);
   background: var(--paper);
   font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -99,14 +100,25 @@ p {
 }
 
 .btn-primary:disabled {
-  border-color: var(--rule);
-  background: var(--rule);
-  color: var(--paper);
+  border-color: var(--rule-soft);
+  background: var(--rule-soft);
+  color: var(--ink-faint);
 }
 
 .btn-quiet {
   border-color: transparent;
   background: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.btn-quiet:disabled {
+  color: var(--ink-faint);
+  opacity: 0.55;
 }
 
 .btn-icon {
@@ -124,6 +136,13 @@ p {
   background: var(--paper);
 }
 
+select.input {
+  appearance: none;
+  padding-right: 26px;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%2355606b' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 9px center;
+  text-overflow: ellipsis;
+}
+
 textarea.input {
   height: auto;
   padding: 6px 7px;
@@ -132,7 +151,7 @@ textarea.input {
 }
 
 .input:hover {
-  border-color: var(--ink-faint);
+  border-color: #aab2bb;
 }
 
 .input[aria-invalid="true"] {

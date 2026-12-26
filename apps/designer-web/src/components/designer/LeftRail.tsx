@@ -50,7 +50,7 @@ export function LeftRail({ state, dispatch, assets, assetProblem, uploading, onU
   return (
     <aside className={styles.rail} aria-label="Elements and data">
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Add</h2>
+        <SectionHead title="Add" />
         <div className={styles.palette}>
           <CarryButton className={styles.paletteItem} item={{ label: "Text", element: newText("Text") }} onCarry={onCarry} onPlace={onPlace}>
             <Glyph type="text" />
@@ -73,34 +73,28 @@ export function LeftRail({ state, dispatch, assets, assetProblem, uploading, onU
             Page number
           </CarryButton>
         </div>
-        <p className={styles.sectionHint}>
-          Drag onto the page, or press Enter to place it. A rectangle goes behind what is already there. A page number goes in the header or the footer.
-          {firstList ? ` A table starts with the rows of ${firstList}.` : " A table needs a list in the sample data."}
-        </p>
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Images</h2>
-        {assets === null ? (
-          <p className={styles.sectionHint}>Loading images…</p>
-        ) : assets.length === 0 ? (
-          <p className={styles.sectionHint}>No images yet. Upload a logo, a stamp or a signature to place it on the page.</p>
-        ) : (
-          assets.map((asset) => (
-            <CarryButton
-              key={asset.key}
-              className={styles.assetRow}
-              item={{ label: asset.key, element: newLibraryImage(asset.key, asset.width, asset.height) }}
-              onCarry={onCarry}
-              onPlace={onPlace}
-              title={`${asset.fileName}, ${asset.width} × ${asset.height} px`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- a library image served by the reporting API */}
-              <img className={styles.thumb} src={assetUrl(asset.key)} alt="" draggable={false} />
-              <span className={styles.layerText}>{asset.key}</span>
-            </CarryButton>
-          ))
-        )}
+        <SectionHead title="Images">
+          <button className="btn btn-quiet" title="PNG or JPEG, up to 2 MB" disabled={uploading} onClick={() => fileInput.current?.click()}>
+            {uploading ? "Uploading…" : "Upload image"}
+          </button>
+        </SectionHead>
+        {(assets ?? []).map((asset) => (
+          <CarryButton
+            key={asset.key}
+            className={styles.assetRow}
+            item={{ label: asset.key, element: newLibraryImage(asset.key, asset.width, asset.height) }}
+            onCarry={onCarry}
+            onPlace={onPlace}
+            title={`${asset.fileName}, ${asset.width} × ${asset.height} px`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- a library image served by the reporting API */}
+            <img className={styles.thumb} src={assetUrl(asset.key)} alt="" draggable={false} />
+            <span className={styles.layerText}>{asset.key}</span>
+          </CarryButton>
+        ))}
         <input
           ref={fileInput}
           type="file"
@@ -114,78 +108,81 @@ export function LeftRail({ state, dispatch, assets, assetProblem, uploading, onU
             event.target.value = ""; // so the same file can be chosen again after a failure
           }}
         />
-        <button className="btn" style={{ marginTop: 10 }} disabled={uploading} onClick={() => fileInput.current?.click()}>
-          {uploading ? "Uploading…" : "Upload image"}
-        </button>
-        {assetProblem ? (
+        {assetProblem && (
           <p className={styles.railProblem} role="alert">
             {assetProblem}
           </p>
-        ) : (
-          <p className={styles.sectionHint}>PNG or JPEG, up to 2 MB. An uploaded image is never replaced, so published reports keep printing the same.</p>
         )}
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Data fields</h2>
-        {fields.length === 0 ? (
-          <p className={styles.sectionHint}>No sample data yet. Add some to drag fields onto the page.</p>
-        ) : (
-          <FieldList nodes={fields} tableOf={tableOf} onCarry={onCarry} onPlace={onPlace} />
-        )}
-        <button className="btn" style={{ marginTop: 10 }} onClick={onEditData}>
-          Edit sample data
-        </button>
+        <SectionHead title="Data fields">
+          <button className="btn btn-quiet" onClick={onEditData}>
+            Edit sample data
+          </button>
+        </SectionHead>
+        <FieldList nodes={fields} tableOf={tableOf} onCarry={onCarry} onPlace={onPlace} />
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Layers</h2>
-        {elementCount === 0 && <p className={styles.sectionHint}>Elements you add are listed here, front-most first.</p>}
-        {bands.map((band) => (
-          <div key={band.id}>
-            {/* With a header or footer, the list says which band each element is in. */}
-            {bands.length > 1 && (
-              <div className={styles.fieldGroup}>
-                {BAND_NAMES[band.type]}
-                {band.elements.length === 0 && <span className={styles.layerEmpty}> (empty)</span>}
-              </div>
-            )}
-            {[...band.elements].reverse().map((element) => {
-              const label = layerLabel(element);
-              return (
-                <button
-                  key={element.id}
-                  className={styles.layerRow}
-                  aria-current={element.id === state.selectedId}
-                  onClick={() => dispatch({ type: "select", id: element.id })}
-                >
-                  <Glyph type={element.type} />
-                  <span className={`${styles.layerText} ${label.quiet ? styles.layerEmpty : ""}`}>{label.text}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
-        {selected && (
-          <div className={styles.layerActions}>
-            <button
-              className="btn"
-              disabled={selected.index === selected.band.elements.length - 1}
-              onClick={() => dispatch({ type: "moveLayer", id: selected.element.id, direction: "forward" })}
-            >
-              Bring forward
-            </button>
-            <button
-              className="btn"
-              disabled={selected.index === 0}
-              onClick={() => dispatch({ type: "moveLayer", id: selected.element.id, direction: "backward" })}
-            >
-              Send back
-            </button>
-          </div>
-        )}
-      </section>
+      {elementCount > 0 && (
+        <section className={styles.section}>
+          <SectionHead title="Layers" />
+          {bands.map((band) => (
+            <div key={band.id}>
+              {/* With a header or footer, the list says which band each element is in. */}
+              {bands.length > 1 && (
+                <div className={styles.fieldGroup}>
+                  {BAND_NAMES[band.type]}
+                  {band.elements.length === 0 && <span className={styles.layerEmpty}> (empty)</span>}
+                </div>
+              )}
+              {[...band.elements].reverse().map((element) => {
+                const label = layerLabel(element);
+                return (
+                  <button
+                    key={element.id}
+                    className={styles.layerRow}
+                    aria-current={element.id === state.selectedId}
+                    onClick={() => dispatch({ type: "select", id: element.id })}
+                  >
+                    <Glyph type={element.type} />
+                    <span className={`${styles.layerText} ${label.quiet ? styles.layerEmpty : ""}`}>{label.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+          {selected && (
+            <div className={styles.layerActions}>
+              <button
+                className="btn"
+                disabled={selected.index === selected.band.elements.length - 1}
+                onClick={() => dispatch({ type: "moveLayer", id: selected.element.id, direction: "forward" })}
+              >
+                Bring forward
+              </button>
+              <button
+                className="btn"
+                disabled={selected.index === 0}
+                onClick={() => dispatch({ type: "moveLayer", id: selected.element.id, direction: "backward" })}
+              >
+                Send back
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </aside>
+  );
+}
+
+/** The name of a section, with what can be done to it on the right. */
+export function SectionHead({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className={styles.sectionHead}>
+      <h2 className={styles.sectionTitle}>{title}</h2>
+      {children}
+    </div>
   );
 }
 
@@ -209,17 +206,16 @@ export function layerLabel(element: Element): { text: string; quiet: boolean } {
 
 function Glyph({ type }: { type: Element["type"] | "pageNumber" }) {
   return (
-    <svg className={styles.glyph} width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="2" stroke="currentColor" strokeWidth="1.2" />
-      {type === "text" && <path d="M5.5 5.5h7M9 5.5v7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />}
-      {type === "line" && <path d="M4 9h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />}
-      {type === "rectangle" && <rect x="4.5" y="5.5" width="9" height="7" stroke="currentColor" strokeWidth="1.3" />}
-      {type === "table" && <path d="M4 6.2h10M4 9h10M4 11.8h10M7.4 4v10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />}
-      {type === "pageNumber" && <path d="M7.4 4.8 6.2 13.2M11.8 4.8l-1.2 8.4M4.8 7.4h8.6M4.6 10.6h8.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />}
+    <svg className={styles.glyph} width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {type === "text" && <path d="M3.5 5V3.5h11V5M9 3.5v11M7 14.5h4" />}
+      {type === "line" && <path d="M3 9h12" />}
+      {type === "rectangle" && <rect x="2.75" y="4.25" width="12.5" height="9.5" rx="1" />}
+      {type === "table" && <path d="M2.75 3.75h12.5v10.5H2.75zM2.75 7.25h12.5M2.75 10.75h12.5M7 7.25v7" />}
+      {type === "pageNumber" && <path d="M7.25 3.5 5.5 14.5M12.5 3.5l-1.75 11M3.5 7h11.25M3.25 11h11.25" />}
       {type === "image" && (
         <>
-          <circle cx="6.3" cy="6.5" r="1.3" fill="currentColor" />
-          <path d="m3.5 13.5 3.6-3.8 2.4 2.3 2-1.9 3 3.4" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+          <rect x="2.75" y="3.75" width="12.5" height="10.5" rx="1" />
+          <path d="m3 12.5 3.5-3.5 3 3 2-1.75 3.5 3M11.5 7h.01" />
         </>
       )}
     </svg>
@@ -246,9 +242,9 @@ function FieldList({ nodes, tableOf, onCarry, onPlace }: { nodes: FieldNode[]; t
           <div key={node.path}>
             {node.kind === "list" ? (
               // A list is carried to the page as a whole: it becomes a table with a column for each of its fields.
-              <CarryButton className={`${styles.fieldRow} ${styles.listRow}`} item={tableOf(node.path)} onCarry={onCarry} onPlace={onPlace} title={`Drag onto the page for a table of ${node.path}`}>
+              <CarryButton className={`${styles.fieldRow} ${styles.listRow}`} item={tableOf(node.path)} onCarry={onCarry} onPlace={onPlace} title={`Table of ${node.path}`}>
                 <span className={styles.fieldName}>{node.label}</span>
-                <span className={styles.fieldSample}>list, drag for a table</span>
+                <span className={styles.fieldSample}>List</span>
               </CarryButton>
             ) : (
               <div className={styles.fieldGroup}>{node.label}</div>

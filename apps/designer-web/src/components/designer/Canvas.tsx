@@ -87,7 +87,6 @@ export function Canvas({ state, dispatch, zoom, showSample, dropBandId, onPointe
   const layout = bandLayout(template);
   const slotOf = (bandId: string) => layout.find((slot) => slot.band.id === bandId);
   const repeating = layout.filter((slot) => slot.band.type !== "body");
-  const templateIsEmpty = template.bands.every((band) => band.elements.length === 0);
 
   // A table is as tall as its rows make it, which only the browser knows. Each table reports its height here,
   // and what lies below a table on the design page is moved down by what the table grew, as it will be in the PDF.
@@ -296,13 +295,6 @@ export function Canvas({ state, dispatch, zoom, showSample, dropBandId, onPointe
                       className={`ur-band ${styles.band} ${repeats ? styles.bandRepeats : ""} ${dropBandId === band.id ? styles.bandDropTarget : ""}`}
                       style={repeats ? { top: `${slot.top}mm`, height: `${slot.height}mm` } : { top: `${slot.top}mm`, minHeight: `${slot.height}mm` }}
                     >
-                      {band.elements.length === 0 &&
-                        (repeats ? (
-                          <div className={styles.bandHint}>{BAND_NAMES[band.type]}, printed on every page</div>
-                        ) : (
-                          templateIsEmpty && <div className={styles.emptyHint}>Drag Text or a data field onto the page</div>
-                        ))}
-
                       {band.elements.map((element) => {
                         if (!isPlaced(element)) return null;
                         const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => begin(event, element, slot, "move");
@@ -365,7 +357,7 @@ export function Canvas({ state, dispatch, zoom, showSample, dropBandId, onPointe
                       left: `${-margins.left}mm`,
                       width: `${page.width}mm`,
                     }}
-                    title={`Drag to make the ${BAND_NAMES[slot.band.type].toLowerCase()} taller or shorter`}
+                    title={`${BAND_NAMES[slot.band.type]} height`}
                     onPointerDown={(event) => beginBand(event, slot)}
                     onPointerMove={moveBand}
                     onPointerUp={endBand}

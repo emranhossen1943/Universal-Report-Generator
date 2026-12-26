@@ -38,7 +38,6 @@ export function SignIn() {
     <main className={styles.page}>
       <div className={styles.panel}>
         <h1 className={styles.heading}>Report designer</h1>
-        <p className={styles.lede}>Sign in to design and publish report templates.</p>
 
         {error && ERRORS[error] && (
           <p className={styles.problem} role="alert">

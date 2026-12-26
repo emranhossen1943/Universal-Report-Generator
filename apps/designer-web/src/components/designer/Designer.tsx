@@ -290,7 +290,7 @@ export function Designer({ templateKey }: { templateKey: string }) {
         dispatch({ type: "select", id: existing.id });
         return;
       }
-      setMessage(`${item.label} added. It prints one row for every entry of the list.`);
+      setMessage(`${item.label} added`);
     }
     const area = printableArea(current.page);
     const size = sizeOf(item.element);
@@ -459,7 +459,6 @@ export function Designer({ templateKey }: { templateKey: string }) {
   }
 
   const page = pageSize(template.page);
-  const area = printableArea(template.page);
 
   return (
     <div className={styles.shell}>
@@ -470,23 +469,23 @@ export function Designer({ templateKey }: { templateKey: string }) {
           Templates
         </Link>
         <span className={styles.divider} />
-        <h1 className={styles.title}>{template.name || "Untitled template"}</h1>
-        <span className={styles.key}>{template.key}</span>
+        <h1 className={styles.title} title={template.name}>{template.name || "Untitled template"}</h1>
+        <span className={styles.key} title={template.key}>
+          {template.key}
+        </span>
         <span className={styles.spacer} />
 
         <span className={styles.saveState} aria-live="polite">
           <span className={`${styles.dot} ${dirty ? styles.dotUnsaved : ""}`} />
-          {dirty ? "Unsaved changes" : "All changes saved"}
+          {dirty ? "Unsaved changes" : "Saved"}
         </span>
 
-        <button className="btn btn-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={state.past.length === 0} onClick={() => dispatch({ type: "undo" })}>
+        <button className="btn btn-icon btn-quiet" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={state.past.length === 0} onClick={() => dispatch({ type: "undo" })}>
           <UndoIcon />
         </button>
-        <button className="btn btn-icon" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={state.future.length === 0} onClick={() => dispatch({ type: "redo" })}>
+        <button className="btn btn-icon btn-quiet" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={state.future.length === 0} onClick={() => dispatch({ type: "redo" })}>
           <UndoIcon flipped />
         </button>
-        <span className={styles.divider} />
-
         <div className={styles.segmented} role="group" aria-label="What the page shows">
           <button aria-pressed={!showSample} onClick={() => setShowSample(false)}>
             Field names
@@ -495,16 +494,14 @@ export function Designer({ templateKey }: { templateKey: string }) {
             Sample data
           </button>
         </div>
-        <span className={styles.divider} />
-
-        <button className="btn btn-icon" aria-label="Zoom out" onClick={() => stepZoom(-1)}>
+        <button className="btn btn-icon btn-quiet" aria-label="Zoom out" onClick={() => stepZoom(-1)}>
           −
         </button>
         <span className={styles.zoom}>{Math.round(zoom * 100)}%</span>
-        <button className="btn btn-icon" aria-label="Zoom in" onClick={() => stepZoom(1)}>
+        <button className="btn btn-icon btn-quiet" aria-label="Zoom in" onClick={() => stepZoom(1)}>
           +
         </button>
-        <button className="btn" onClick={fit}>
+        <button className="btn btn-quiet" onClick={fit}>
           Fit
         </button>
         <span className={styles.divider} />
@@ -630,13 +627,9 @@ export function Designer({ templateKey }: { templateKey: string }) {
         <span className={styles.spacer} />
         <span ref={readout} />
         <span>
-          {template.page.size} {template.page.orientation}, {trim(page.width)} × {trim(page.height)} mm, printable {trim(area.width)} × {trim(area.height)} mm
+          {template.page.size} {template.page.orientation}, {trim(page.width)} × {trim(page.height)} mm
         </span>
-        <span>Draft revision {state.revision}</span>
-        <span>{state.publishedVersion ? `Version ${state.publishedVersion} is published` : "Not published yet"}</span>
-        <button className={styles.statusButton} onClick={() => setDrawerOpen((open) => !open)}>
-          {drawerOpen ? "Hide sample data" : "Sample data"}
-        </button>
+        <span>{state.publishedVersion ? `Version ${state.publishedVersion} published` : "Not published"}</span>
       </footer>
 
       {carrying && (
