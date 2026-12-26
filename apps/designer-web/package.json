@@ -1,0 +1,32 @@
+{
+  "name": "designer-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate:types": "json2ts -i ../../schema/template.schema.json -o src/lib/types/template.ts --bannerComment \"/* Generated from schema/template.schema.json by `npm run generate:types`. Do not edit by hand. */\""
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "jose": "^6.3.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "^5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

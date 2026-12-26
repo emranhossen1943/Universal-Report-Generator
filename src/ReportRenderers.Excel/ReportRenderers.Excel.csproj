@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Writes .xlsx files. MIT licence. The same version the Phase 0 test used. -->
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ReportEngine\ReportEngine.csproj" />
+    <ProjectReference Include="..\ReportTemplate\ReportTemplate.csproj" />
+  </ItemGroup>
+
+</Project>

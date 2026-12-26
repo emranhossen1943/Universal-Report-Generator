@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0",
+  "key": "admit-card",
+  "name": "Admit card",
+  "description": "A single-record document: a letterhead with a logo, a photo and a signature at fixed positions.",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margins": {
+      "top": 15,
+      "right": 12,
+      "bottom": 15,
+      "left": 12
+    }
+  },
+  "sampleData": {
+    "institution": {
+      "name": "Example Institute of Technology",
+      "address": "12 Sample Avenue, Example City",
+      "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACX0lEQVR42u2c3XHDIBCE5Z0Ukj7STEpzM+4jnSgPecmMLAkd97Og5dljlo9FEnB3j3VdF7X9BiEQIAESIAHibR+13X9+fbf87Of1rFL4SH7NNxLh4ZUEyIVLCalwQEFo0jAFAkpAk4ApBFAymlBMzoCuomkcT9DfZgPKeWcnfxn4AGoR7W7+nE4dAJ0KDX3LRPfeC+hYX9oXXZyMLkAHsko2BxF6MA2d437NXx5GB+31V7irDJKH+egcKDH4CPPR8WUENjqO2xQXRpjPO76MQLU5/NPtu9ftVIge+zB751Rn4zSAh87/XtwPTMyMdKvRDSjfPlQmAvmlQvl5IxgOT/d6qe3d6KBx7WPTD1r7kGjArexjGAWY7cOgBHezz9WxgD+0o/YmEmyC2CYMVevr6hzkfFhrLzZICJ7NDiULXw66Dmg7URHHhgtBYM12XNv/l4PIlli/BZKfRHIQEyCvyc80kRxEA8h32tNMJAdxAIqY8BwTyUFLfbZPfyzawbVH9DGeHFQNKPpJEf3/sG3hlkmPELdjx+i5UNG96BlUByhzYcb1Bf6Ll1qmCLrDyAfa3+PbUesZFB8GzLMeIxTiDjfxPfeIGDQYI00hbhLOYb6GxogBYZkKcZ+YINsYMVxQarJChCY68H86ny4RTFCOIlRPa87q0Nk+PfqRkFE0Lh2HJcbPqFMhSlKJB8oPR1W69SjZ8yhMSR+itgBq0/b5Ky/Yi5sQ1u6IUAWqSiKE1V9UP0gVqF5P1TDjrmGmKniqo6hKnKrlqmrAi+pJT1pPWhXJVdN+UXSHmgAJkAAVtV+HRpR4AOrLMQAAAABJRU5ErkJggg=="
+    },
+    "exam": {
+      "name": "Admission test 2027",
+      "date": "2027-02-14",
+      "centre": "Main campus, Hall 3"
+    },
+    "candidate": {
+      "name": "Example Candidate",
+      "roll": "104233",
+      "registration": "REG-2027-00417",
+      "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAACQCAIAAABMEThqAAACLElEQVR42u3cO1LsQAwFUI+KTRERsWoiIpZBQsQqWAET+KOWpaOUqmf1qVuatp/bj++f301dX4EANGgFGjRoBRq0Ag0atAINWoEGDVqBBq1AgwatQINWoEFPrpe7NPrx+fXfn97fXuv3/6j8StgT3NuhF4XeQVycuxz0QeKy3NFV+fR/rUmiL0WpEO1or1wk2tFeuYh1TFCuYB1DlJdbuwXvDr0qXKuuG6NWu/DqRkdf6Aq72vweJLopdJ3nD8mdSDRo0Ko6dKkHxMn9SDRo0Ao0aNAIQINWxaGrvamV2Y9EgwatbgBdZ0wndyLRfaErhDq/B4luDb021EuuHqNWu/C6RscA6PxwLRxZMefXf+0PQwzZaS3fU8aEm7QKO/daBzpPf9Gizh1/NH5AXOrxt7Pgvm7g6wa+19EZ2p2hAr35ptIFP4nFJ7XtnTvDXvcsJaATjjgsF18MnXyqZejz6FHf61iT6OXHs0a8bjDz0H1qoqudM8yMdkxWzuwqJitn9hbDldM6DMo5fQblnG6Dck7PQTmn86Cc039QzllFUM5ZS1DOWZH/nN1udgveL87nriso56zO6LjP6Ogd57PWKNE3SfSEOJ+yUom+Q6LnxPn4eiW6fKKnxfngqiW6dqJnxvnI2iXa0QrQk+fGbgGJNjqGQ5sb+xwk2ugArS6HNqB3a0i00QFagQYN2pYjZ+Mh0UYHaAUaNGgEoEGrzbdJJRq0Ag1agQYNWoHuU3+D3AcwJd0B7QAAAABJRU5ErkJggg=="
+    },
+    "controller": {
+      "signature": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABUCAIAAAAzui09AAADLUlEQVR42u3dS2rDMBRGYTdkC4VC97+0QqGLaAeBYGzX8UO6evg7dNBBI8nOyW/pym7efn9/B6AXbk4BCA0QGiA0QGgQGiA0QGiA0AChQWiA0AChAUIDhAahAUIDhAYIDRAahAZa4x7Qx/vH5+OXn+8vZxxtJ/TTZqC3KQe50bbQDIZFIVCl0OO14HM5KLMhoYHSQivVofOEzjfreP/4fPx4O3FrPZ7HHnMaoXNo0w+0J/SWeE4VpfO+rhbSj+N1aVLl6M1mTmcR+mU8J4zSSV9XC+n5YXJaQvdj87jgQ+iGixvjvi4S0pOjm5/tKztdIKETanfBssmizeObCy7u9K312nPY9k2FtYXJqeZ0k3Po4pvqBWsL4+4WD5/TtyKSZc3RrI0v1hZivHlpM6fTCF18LVjDEze5vdnV/tzp62jdZ9kuR0jPV2NhWfiyrLFludy009sH/3byu77PRObe1+76+7RZvqLU/FynvXocsDnhy2uuTl5rYyVVSM+v1+u1hdyXhZOVkMpz+nkn8OFxnkrokykYkLipRrilkeRZmLDBmnN6SxG2DaG3t3C4oyQzogOfuvPq5P54FK97ZtosOy50kklqbqHPR/ve1ybxJlOgFnQ6bQwPZf8VWHOlujM+Pf548hxNzGcpYGx1SpwgoRNK9rKpsIlNWp+OxWHMZDdfL0Ukbimhg+M54Tv98/01aW1vHOY75MnYTuZ0cYnPJnRyyR4NLraWqq8DD4ZlmrluHED8PV5n5kX1lFDuVYXxf0XTyt/dvXH4snod48TGgQWUJkomdA7J/mtz/RQnDOmAmev6lLpgnXhlYNXGcO1Crz+/nVXo4ErWorg17Hps2ZlrYtt8n9D55gCTlmM+NkVMqvbavTiw5p4Jug+D50xD37l59aMSe54Da/rBth0JnXuJFnP1ryeH2r0PbnA/9NDCfXlF+p38UxEEJXRABS0sseILZKh6Y6X4Y3OZyt4w5Wh4GsBmCQ1IaCDwGwDvTiV6+r5JQhOuqyUHoTuJN2tcQrON0C6m6Fho8YbeEpptGGysAIONFYDQIDRAaIDQAKEBQoPQAKEBQgOEBhb4AwhbRYMRH6gwAAAAAElFTkSuQmCC"
+    }
+  },
+  "bands": [
+    {
+      "id": "body",
+      "type": "body",
+      "height": 267,
+      "elements": [
+        {
+          "id": "frame",
+          "type": "rectangle",
+          "x": 0,
+          "y": 0,
+          "width": 186,
+          "height": 120,
+          "stroke": {
+            "width": 0.4
+          }
+        },
+        {
+          "id": "photo-frame",
+          "type": "rectangle",
+          "x": 149.5,
+          "y": 37.5,
+          "width": 31,
+          "height": 37,
+          "stroke": {
+            "width": 0.3,
+            "color": "#555555"
+          }
+        },
+        {
+          "id": "logo",
+          "type": "image",
+          "x": 6,
+          "y": 6,
+          "width": 22,
+          "height": 22,
+          "source": {
+            "kind": "field",
+            "value": "institution.logo"
+          }
+        },
+        {
+          "id": "institution",
+          "type": "text",
+          "x": 32,
+          "y": 6,
+          "width": 148,
+          "height": 9,
+          "text": "{{institution.name}}",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "address",
+          "type": "text",
+          "x": 32,
+          "y": 16,
+          "width": 148,
+          "height": 6,
+          "text": "{{institution.address}}",
+          "style": {
+            "fontSize": 9,
+            "color": "#555555"
+          }
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 32,
+          "y": 23,
+          "width": 148,
+          "height": 7,
+          "text": "Admit card: {{exam.name}}",
+          "style": {
+            "fontSize": 12,
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "rule-top",
+          "type": "line",
+          "x": 6,
+          "y": 32.5,
+          "length": 174,
+          "direction": "horizontal"
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "x": 150,
+          "y": 38,
+          "width": 30,
+          "height": 36,
+          "source": {
+            "kind": "field",
+            "value": "candidate.photo"
+          },
+          "fit": "cover"
+        },
+        {
+          "id": "label-1",
+          "type": "text",
+          "x": 6,
+          "y": 39,
+          "width": 40,
+          "height": 7,
+          "text": "Candidate",
+          "style": {
+            "color": "#555555",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "value-1",
+          "type": "text",
+          "x": 48,
+          "y": 39,
+          "width": 96,
+          "height": 7,
+          "text": "{{candidate.name}}",
+          "style": {
+            "fontWeight": "bold",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "label-2",
+          "type": "text",
+          "x": 6,
+          "y": 48,
+          "width": 40,
+          "height": 7,
+          "text": "Roll number",
+          "style": {
+            "color": "#555555",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "value-2",
+          "type": "text",
+          "x": 48,
+          "y": 48,
+          "width": 96,
+          "height": 7,
+          "text": "{{candidate.roll}}",
+          "style": {
+            "fontWeight": "bold",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "label-3",
+          "type": "text",
+          "x": 6,
+          "y": 57,
+          "width": 40,
+          "height": 7,
+          "text": "Registration",
+          "style": {
+            "color": "#555555",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "value-3",
+          "type": "text",
+          "x": 48,
+          "y": 57,
+          "width": 96,
+          "height": 7,
+          "text": "{{candidate.registration}}",
+          "style": {
+            "fontWeight": "bold",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "label-4",
+          "type": "text",
+          "x": 6,
+          "y": 66,
+          "width": 40,
+          "height": 7,
+          "text": "Examination date",
+          "style": {
+            "color": "#555555",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "value-4",
+          "type": "text",
+          "x": 48,
+          "y": 66,
+          "width": 96,
+          "height": 7,
+          "text": "{{exam.date}}",
+          "format": "dddd, d MMMM yyyy",
+          "style": {
+            "fontWeight": "bold",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "label-5",
+          "type": "text",
+          "x": 6,
+          "y": 75,
+          "width": 40,
+          "height": 7,
+          "text": "Centre",
+          "style": {
+            "color": "#555555",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "value-5",
+          "type": "text",
+          "x": 48,
+          "y": 75,
+          "width": 96,
+          "height": 7,
+          "text": "{{exam.centre}}",
+          "style": {
+            "fontWeight": "bold",
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "rule-bottom",
+          "type": "line",
+          "x": 6,
+          "y": 87,
+          "length": 174,
+          "direction": "horizontal"
+        },
+        {
+          "id": "instructions",
+          "type": "text",
+          "x": 6,
+          "y": 90,
+          "width": 116,
+          "height": 24,
+          "text": "Bring this card and a photo identity document.\nBe seated 30 minutes before the examination starts.\nPhones and smart watches are not allowed in the hall.",
+          "style": {
+            "fontSize": 8.5,
+            "color": "#333333",
+            "lineHeight": 1.45
+          }
+        },
+        {
+          "id": "signature",
+          "type": "image",
+          "x": 138,
+          "y": 90,
+          "width": 40,
+          "height": 14,
+          "source": {
+            "kind": "field",
+            "value": "controller.signature"
+          }
+        },
+        {
+          "id": "rule-sign",
+          "type": "line",
+          "x": 134,
+          "y": 105.5,
+          "length": 46,
+          "direction": "horizontal"
+        },
+        {
+          "id": "signed-by",
+          "type": "text",
+          "x": 130,
+          "y": 107,
+          "width": 54,
+          "height": 6,
+          "text": "Controller of examinations",
+          "style": {
+            "fontSize": 8,
+            "align": "center"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "schemaVersion": "1.0",
+  "key": "attendance-sheet",
+  "name": "Attendance sheet",
+  "description": "A matrix report: one row for each person and one column for each day, made from the data. It prints as a PDF and as a spreadsheet.",
+  "page": {
+    "size": "A4",
+    "orientation": "landscape",
+    "margins": {
+      "top": 10,
+      "right": 10,
+      "bottom": 10,
+      "left": 10
+    }
+  },
+  "sampleData": {
+    "month": "January 2027",
+    "department": "Engineering",
+    "items": [
+      {
+        "id": "E-1001",
+        "name": "Example Employee",
+        "days": {
+          "1": "P",
+          "2": "P",
+          "3": "P",
+          "4": "P",
+          "5": "P",
+          "6": "A",
+          "7": "P",
+          "8": "P",
+          "9": "P",
+          "10": "P",
+          "11": "P",
+          "12": "P",
+          "13": "A",
+          "14": "P",
+          "15": "P",
+          "16": "P",
+          "17": "P",
+          "18": "P",
+          "19": "P",
+          "20": "A",
+          "21": "P",
+          "22": "P",
+          "23": "P",
+          "24": "P",
+          "25": "P",
+          "26": "P",
+          "27": "A",
+          "28": "P",
+          "29": "P",
+          "30": "P",
+          "31": "P"
+        },
+        "present": 27,
+        "absent": 4,
+        "leave": 0
+      },
+      {
+        "id": "E-1002",
+        "name": "Sample Staff",
+        "days": {
+          "1": "P",
+          "2": "P",
+          "3": "L",
+          "4": "P",
+          "5": "P",
+          "6": "P",
+          "7": "P",
+          "8": "P",
+          "9": "P",
+          "10": "L",
+          "11": "P",
+          "12": "P",
+          "13": "P",
+          "14": "P",
+          "15": "P",
+          "16": "P",
+          "17": "L",
+          "18": "P",
+          "19": "P",
+          "20": "P",
+          "21": "P",
+          "22": "P",
+          "23": "P",
+          "24": "L",
+          "25": "P",
+          "26": "P",
+          "27": "P",
+          "28": "P",
+          "29": "P",
+          "30": "P",
+          "31": "L"
+        },
+        "present": 26,
+        "absent": 0,
+        "leave": 5
+      },
+      {
+        "id": "E-1003",
+        "name": "Demo Worker",
+        "days": {
+          "1": "P",
+          "2": "A",
+          "3": "P",
+          "4": "P",
+          "5": "P",
+          "6": "P",
+          "7": "P",
+          "8": "P",
+          "9": "A",
+          "10": "P",
+          "11": "P",
+          "12": "P",
+          "13": "P",
+          "14": "P",
+          "15": "P",
+          "16": "A",
+          "17": "P",
+          "18": "P",
+          "19": "P",
+          "20": "P",
+          "21": "P",
+          "22": "P",
+          "23": "A",
+          "24": "P",
+          "25": "P",
+          "26": "P",
+          "27": "P",
+          "28": "P",
+          "29": "P",
+          "30": "A",
+          "31": "P"
+        },
+        "present": 26,
+        "absent": 5,
+        "leave": 0
+      },
+      {
+        "id": "E-1004",
+        "name": "Model Member",
+        "days": {
+          "1": "P",
+          "2": "P",
+          "3": "P",
+          "4": "P",
+          "5": "P",
+          "6": "P",
+          "7": "L",
+          "8": "P",
+          "9": "P",
+          "10": "P",
+          "11": "P",
+          "12": "P",
+          "13": "P",
+          "14": "L",
+          "15": "P",
+          "16": "P",
+          "17": "P",
+          "18": "P",
+          "19": "P",
+          "20": "P",
+          "21": "L",
+          "22": "P",
+          "23": "P",
+          "24": "P",
+          "25": "P",
+          "26": "P",
+          "27": "P",
+          "28": "L",
+          "29": "P",
+          "30": "P",
+          "31": "P"
+        },
+        "present": 27,
+        "absent": 0,
+        "leave": 4
+      }
+    ]
+  },
+  "bands": [
+    {
+      "id": "header",
+      "type": "pageHeader",
+      "height": 16,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "width": 180,
+          "height": 8,
+          "text": "Attendance: {{month}}",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "department",
+          "type": "text",
+          "x": 0,
+          "y": 9,
+          "width": 180,
+          "height": 5,
+          "text": "{{department}}",
+          "style": {
+            "fontSize": 9,
+            "color": "#555555"
+          }
+        },
+        {
+          "id": "key",
+          "type": "text",
+          "x": 177,
+          "y": 9,
+          "width": 100,
+          "height": 5,
+          "text": "P present, A absent, L leave",
+          "style": {
+            "fontSize": 8,
+            "color": "#555555",
+            "align": "right"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "type": "body",
+      "height": 166,
+      "elements": [
+        {
+          "id": "sheet",
+          "type": "table",
+          "x": 0,
+          "y": 0,
+          "width": 277,
+          "data": "items",
+          "grandTotal": true,
+          "lines": "grid",
+          "headerFill": "#e8ecf0",
+          "headerHeight": 6,
+          "rowHeight": 5.5,
+          "headerStyle": {
+            "fontSize": 7.5
+          },
+          "bodyStyle": {
+            "fontSize": 7.5
+          },
+          "columns": [
+            {
+              "id": "sl",
+              "kind": "value",
+              "header": "SL",
+              "value": "{{#}}",
+              "width": 8,
+              "align": "right"
+            },
+            {
+              "id": "id",
+              "kind": "value",
+              "header": "ID",
+              "value": "{{id}}",
+              "width": 16
+            },
+            {
+              "id": "name",
+              "kind": "value",
+              "header": "Name",
+              "value": "{{name}}",
+              "width": 40
+            },
+            {
+              "id": "days",
+              "kind": "pivot",
+              "over": "days",
+              "title": "Day of the month",
+              "header": "{{key}}",
+              "value": "{{value}}",
+              "width": 6,
+              "align": "center"
+            },
+            {
+              "id": "present",
+              "kind": "value",
+              "header": "P",
+              "value": "{{present}}",
+              "width": 9,
+              "align": "right",
+              "total": "sum"
+            },
+            {
+              "id": "absent",
+              "kind": "value",
+              "header": "A",
+              "value": "{{absent}}",
+              "width": 9,
+              "align": "right",
+              "total": "sum"
+            },
+            {
+              "id": "leave",
+              "kind": "value",
+              "header": "L",
+              "value": "{{leave}}",
+              "width": 9,
+              "align": "right",
+              "total": "sum"
+            }
+          ],
+          "cellPadding": 0.6
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "type": "pageFooter",
+      "height": 8,
+      "elements": [
+        {
+          "id": "page",
+          "type": "text",
+          "x": 217,
+          "y": 2,
+          "width": 60,
+          "height": 5,
+          "text": "Page {{page}} of {{pages}}",
+          "style": {
+            "fontSize": 8,
+            "align": "right"
+          }
+        }
+      ]
+    }
+  ]
+}

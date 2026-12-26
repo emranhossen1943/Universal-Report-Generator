@@ -1,0 +1,415 @@
+{
+  "description": "What a column's total comes to. The engine (C#) and the designer (TypeScript) are both tested against these cases, so the total on the canvas and in the PDF cannot drift apart. Totals are worked out in exact decimal arithmetic.",
+  "cases": [
+    {
+      "name": "sum of [0.1, 0.2]",
+      "total": "sum",
+      "values": [
+        0.1,
+        0.2
+      ],
+      "expected": "0.3",
+      "note": "exact: binary floating point gives 0.30000000000000004"
+    },
+    {
+      "name": "sum of [40000, 8000, 2000] as #,##0.00",
+      "total": "sum",
+      "values": [
+        40000,
+        8000,
+        2000
+      ],
+      "format": "#,##0.00",
+      "expected": "50,000.00"
+    },
+    {
+      "name": "sum of [40000, 8000, 2000]",
+      "total": "sum",
+      "values": [
+        40000,
+        8000,
+        2000
+      ],
+      "expected": "50000"
+    },
+    {
+      "name": "sum of [1.005, 2.005] as 0.00",
+      "total": "sum",
+      "values": [
+        1.005,
+        2.005
+      ],
+      "format": "0.00",
+      "expected": "3.01"
+    },
+    {
+      "name": "sum of [1.005, 1.005, 1.005] as 0.00",
+      "total": "sum",
+      "values": [
+        1.005,
+        1.005,
+        1.005
+      ],
+      "format": "0.00",
+      "expected": "3.02",
+      "note": "3.015 rounds away from zero"
+    },
+    {
+      "name": "sum of [\"10.50\", \"abc\", null, 4, true, \"\"]",
+      "total": "sum",
+      "values": [
+        "10.50",
+        "abc",
+        null,
+        4,
+        true,
+        ""
+      ],
+      "expected": "14.5",
+      "note": "numbers sent as text are added; other values are left out"
+    },
+    {
+      "name": "sum of [\" 42 \", \"1,234\", 1]",
+      "total": "sum",
+      "values": [
+        " 42 ",
+        "1,234",
+        1
+      ],
+      "expected": "43",
+      "note": "text with a comma is not a plain number"
+    },
+    {
+      "name": "sum of []",
+      "total": "sum",
+      "values": [],
+      "expected": "0"
+    },
+    {
+      "name": "sum of [] as #,##0.00",
+      "total": "sum",
+      "values": [],
+      "format": "#,##0.00",
+      "expected": "0.00"
+    },
+    {
+      "name": "sum of [\"abc\", null]",
+      "total": "sum",
+      "values": [
+        "abc",
+        null
+      ],
+      "expected": "0"
+    },
+    {
+      "name": "sum of [\"12345678901234567890.12\", \"0.88\"]",
+      "total": "sum",
+      "values": [
+        "12345678901234567890.12",
+        "0.88"
+      ],
+      "expected": "12345678901234567891",
+      "note": "more digits than a floating-point number holds"
+    },
+    {
+      "name": "sum of [\"99999999999999999999.99\", \"0.01\"] as #,##0.00",
+      "total": "sum",
+      "values": [
+        "99999999999999999999.99",
+        "0.01"
+      ],
+      "format": "#,##0.00",
+      "expected": "100,000,000,000,000,000,000.00"
+    },
+    {
+      "name": "sum of [-5, 2.5]",
+      "total": "sum",
+      "values": [
+        -5,
+        2.5
+      ],
+      "expected": "-2.5"
+    },
+    {
+      "name": "sum of [1, -1]",
+      "total": "sum",
+      "values": [
+        1,
+        -1
+      ],
+      "expected": "0"
+    },
+    {
+      "name": "sum of [-0.004, 0.001] as 0.00",
+      "total": "sum",
+      "values": [
+        -0.004,
+        0.001
+      ],
+      "format": "0.00",
+      "expected": "0.00",
+      "note": "a sum that rounds to zero has no minus sign"
+    },
+    {
+      "name": "sum of [1000.0, 0.25]",
+      "total": "sum",
+      "values": [
+        1000.0,
+        0.25
+      ],
+      "expected": "1000.25"
+    },
+    {
+      "name": "sum of [1250.75, 2501.5, 3752.25] as BDT #,##0.00",
+      "total": "sum",
+      "values": [
+        1250.75,
+        2501.5,
+        3752.25
+      ],
+      "format": "BDT #,##0.00",
+      "expected": "BDT 7,504.50"
+    },
+    {
+      "name": "sum of [1234567.5, 1234567.5] as #,##,##0.00",
+      "total": "sum",
+      "values": [
+        1234567.5,
+        1234567.5
+      ],
+      "format": "#,##,##0.00",
+      "expected": "24,69,135.00"
+    },
+    {
+      "name": "count of [\"a\", \"\", null, 0, false, \"x\"]",
+      "total": "count",
+      "values": [
+        "a",
+        "",
+        null,
+        0,
+        false,
+        "x"
+      ],
+      "expected": "4",
+      "note": "empty text and null are not counted"
+    },
+    {
+      "name": "count of [1, 2, 3] as #,##0.00",
+      "total": "count",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "format": "#,##0.00",
+      "expected": "3",
+      "note": "a count is a whole number and never takes the column's format"
+    },
+    {
+      "name": "count of []",
+      "total": "count",
+      "values": [],
+      "expected": "0"
+    },
+    {
+      "name": "average of [1, 2]",
+      "total": "average",
+      "values": [
+        1,
+        2
+      ],
+      "expected": "1.5"
+    },
+    {
+      "name": "average of [1, 1, 2]",
+      "total": "average",
+      "values": [
+        1,
+        1,
+        2
+      ],
+      "expected": "1.33",
+      "note": "with no format, two more decimals than the values have"
+    },
+    {
+      "name": "average of [1, 1, 2] as 0.000",
+      "total": "average",
+      "values": [
+        1,
+        1,
+        2
+      ],
+      "format": "0.000",
+      "expected": "1.333"
+    },
+    {
+      "name": "average of [2, 3, 3]",
+      "total": "average",
+      "values": [
+        2,
+        3,
+        3
+      ],
+      "expected": "2.67"
+    },
+    {
+      "name": "average of [10.5, 0.25]",
+      "total": "average",
+      "values": [
+        10.5,
+        0.25
+      ],
+      "expected": "5.375"
+    },
+    {
+      "name": "average of [0.1, 0.2]",
+      "total": "average",
+      "values": [
+        0.1,
+        0.2
+      ],
+      "expected": "0.15"
+    },
+    {
+      "name": "average of [2, 2.5] as 0",
+      "total": "average",
+      "values": [
+        2,
+        2.5
+      ],
+      "format": "0",
+      "expected": "2"
+    },
+    {
+      "name": "average of [2.5, 2.5, 2.5] as 0",
+      "total": "average",
+      "values": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "format": "0",
+      "expected": "3",
+      "note": "2.5 rounds away from zero"
+    },
+    {
+      "name": "average of [-1, -2]",
+      "total": "average",
+      "values": [
+        -1,
+        -2
+      ],
+      "expected": "-1.5"
+    },
+    {
+      "name": "average of [100, \"n/a\", 50]",
+      "total": "average",
+      "values": [
+        100,
+        "n/a",
+        50
+      ],
+      "expected": "75",
+      "note": "the average of the numbers; other values do not count"
+    },
+    {
+      "name": "average of []",
+      "total": "average",
+      "values": [],
+      "expected": ""
+    },
+    {
+      "name": "average of [\"abc\"]",
+      "total": "average",
+      "values": [
+        "abc"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "min of [3, \"1.50\", 2]",
+      "total": "min",
+      "values": [
+        3,
+        "1.50",
+        2
+      ],
+      "expected": "1.5"
+    },
+    {
+      "name": "max of [3, \"1.50\", 2]",
+      "total": "max",
+      "values": [
+        3,
+        "1.50",
+        2
+      ],
+      "expected": "3"
+    },
+    {
+      "name": "min of [-2, -10.5]",
+      "total": "min",
+      "values": [
+        -2,
+        -10.5
+      ],
+      "expected": "-10.5"
+    },
+    {
+      "name": "max of [-2, -10.5]",
+      "total": "max",
+      "values": [
+        -2,
+        -10.5
+      ],
+      "expected": "-2"
+    },
+    {
+      "name": "min of [1500, 250.5] as #,##0.00",
+      "total": "min",
+      "values": [
+        1500,
+        250.5
+      ],
+      "format": "#,##0.00",
+      "expected": "250.50"
+    },
+    {
+      "name": "max of [0.1, 0.1, 0.09]",
+      "total": "max",
+      "values": [
+        0.1,
+        0.1,
+        0.09
+      ],
+      "expected": "0.1"
+    },
+    {
+      "name": "max of []",
+      "total": "max",
+      "values": [],
+      "expected": ""
+    },
+    {
+      "name": "min of [\"abc\", null]",
+      "total": "min",
+      "values": [
+        "abc",
+        null
+      ],
+      "expected": ""
+    },
+    {
+      "name": "sum of [5, 10] as dd/MM/yyyy",
+      "total": "sum",
+      "values": [
+        5,
+        10
+      ],
+      "format": "dd/MM/yyyy",
+      "expected": "15",
+      "note": "a date pattern does not suit a number: printed plain"
+    }
+  ]
+}

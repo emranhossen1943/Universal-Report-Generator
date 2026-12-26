@@ -1,0 +1,1443 @@
+{
+  "description": "A table with its data bound: columns expanded, rows grouped, totals worked out. The engine (C#) and the designer (TypeScript) both build this plan and are tested against these cases, so the PDF, the spreadsheet and the canvas agree on what a table says. In a cell, colSpan and rowSpan are 1 and break is false when left out.",
+  "cases": [
+    {
+      "name": "a plain table is its rows, in order",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 150,
+        "columns": [
+          {
+            "id": "name",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{name}}",
+            "width": 100
+          },
+          {
+            "id": "amount",
+            "kind": "value",
+            "header": "Amount",
+            "value": "{{amount}}",
+            "width": 50,
+            "align": "right",
+            "format": "#,##0.00"
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "name": "A",
+            "amount": 100
+          },
+          {
+            "name": "B",
+            "amount": 50.5
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "name",
+            "width": "100",
+            "align": "left"
+          },
+          {
+            "id": "amount",
+            "width": "50",
+            "align": "right"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "Name"
+            },
+            {
+              "text": "Amount"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "A"
+              },
+              {
+                "text": "100.00"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "B"
+              },
+              {
+                "text": "50.50"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "rows with the same value are gathered into a group, with a subtotal each and a grand total",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 150,
+        "grandTotal": true,
+        "groups": [
+          {
+            "field": "dept",
+            "subtotal": true,
+            "subtotalLabel": "Total for {{dept}}"
+          }
+        ],
+        "columns": [
+          {
+            "id": "name",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{name}}",
+            "width": 100
+          },
+          {
+            "id": "amount",
+            "kind": "value",
+            "header": "Amount",
+            "value": "{{amount}}",
+            "width": 50,
+            "align": "right",
+            "format": "#,##0.00",
+            "total": "sum"
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "dept": "Eng",
+            "name": "A",
+            "amount": 100
+          },
+          {
+            "dept": "Ops",
+            "name": "B",
+            "amount": 50.5
+          },
+          {
+            "dept": "Eng",
+            "name": "C",
+            "amount": 0.25
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "name",
+            "width": "100",
+            "align": "left"
+          },
+          {
+            "id": "amount",
+            "width": "50",
+            "align": "right"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "Name"
+            },
+            {
+              "text": "Amount"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Eng",
+                "colSpan": 2
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "A"
+              },
+              {
+                "text": "100.00"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "C"
+              },
+              {
+                "text": "0.25"
+              }
+            ]
+          },
+          {
+            "kind": "subtotal",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Total for Eng"
+              },
+              {
+                "text": "100.25"
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Ops",
+                "colSpan": 2
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "B"
+              },
+              {
+                "text": "50.50"
+              }
+            ]
+          },
+          {
+            "kind": "subtotal",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Total for Ops"
+              },
+              {
+                "text": "50.50"
+              }
+            ]
+          },
+          {
+            "kind": "total",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "Total"
+              },
+              {
+                "text": "150.75"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "groups inside groups: a heading from a pattern, a group with no heading, and a new page after each outer group",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 100,
+        "groups": [
+          {
+            "field": "region",
+            "header": "Region: {{region}}",
+            "pageBreakAfter": true
+          },
+          {
+            "field": "city",
+            "header": "",
+            "subtotal": true
+          }
+        ],
+        "columns": [
+          {
+            "id": "city",
+            "kind": "value",
+            "header": "City",
+            "value": "{{city}}",
+            "width": 1
+          },
+          {
+            "id": "sales",
+            "kind": "value",
+            "header": "Sales",
+            "value": "{{sales}}",
+            "width": 1,
+            "align": "right",
+            "total": "sum"
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "region": "North",
+            "city": "X",
+            "sales": 1
+          },
+          {
+            "region": "North",
+            "city": "Y",
+            "sales": 2
+          },
+          {
+            "region": "South",
+            "city": "Z",
+            "sales": 3
+          },
+          {
+            "region": "North",
+            "city": "X",
+            "sales": 4
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "city",
+            "width": "50",
+            "align": "left"
+          },
+          {
+            "id": "sales",
+            "width": "50",
+            "align": "right"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "City"
+            },
+            {
+              "text": "Sales"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Region: North",
+                "colSpan": 2
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "X"
+              },
+              {
+                "text": "1"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "X"
+              },
+              {
+                "text": "4"
+              }
+            ]
+          },
+          {
+            "kind": "subtotal",
+            "level": 2,
+            "break": false,
+            "cells": [
+              {
+                "text": "Subtotal"
+              },
+              {
+                "text": "5"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "Y"
+              },
+              {
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "kind": "subtotal",
+            "level": 2,
+            "break": false,
+            "cells": [
+              {
+                "text": "Subtotal"
+              },
+              {
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "level": 1,
+            "break": true,
+            "cells": [
+              {
+                "text": "Region: South",
+                "colSpan": 2
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "Z"
+              },
+              {
+                "text": "3"
+              }
+            ]
+          },
+          {
+            "kind": "subtotal",
+            "level": 2,
+            "break": false,
+            "cells": [
+              {
+                "text": "Subtotal"
+              },
+              {
+                "text": "3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a column for every key of an object on the rows, under a title, with a count per column",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 140,
+        "grandTotal": true,
+        "columns": [
+          {
+            "id": "name",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{name}}",
+            "width": 40
+          },
+          {
+            "id": "days",
+            "kind": "pivot",
+            "over": "days",
+            "title": "Days of {{month}}",
+            "header": "{{key}}",
+            "value": "{{value}}",
+            "width": 10,
+            "align": "center",
+            "total": "count"
+          }
+        ]
+      },
+      "data": {
+        "month": "Jan",
+        "items": [
+          {
+            "name": "A",
+            "days": {
+              "01": "P",
+              "02": "A"
+            }
+          },
+          {
+            "name": "B",
+            "days": {
+              "02": "P",
+              "03": "P"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "name",
+            "width": "80",
+            "align": "left"
+          },
+          {
+            "id": "days:01",
+            "width": "20",
+            "align": "center"
+          },
+          {
+            "id": "days:02",
+            "width": "20",
+            "align": "center"
+          },
+          {
+            "id": "days:03",
+            "width": "20",
+            "align": "center"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "Name",
+              "rowSpan": 2
+            },
+            {
+              "text": "Days of Jan",
+              "colSpan": 3
+            }
+          ],
+          [
+            {
+              "text": "01"
+            },
+            {
+              "text": "02"
+            },
+            {
+              "text": "03"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "A"
+              },
+              {
+                "text": "P"
+              },
+              {
+                "text": "A"
+              },
+              {
+                "text": ""
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "B"
+              },
+              {
+                "text": ""
+              },
+              {
+                "text": "P"
+              },
+              {
+                "text": "P"
+              }
+            ]
+          },
+          {
+            "kind": "total",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "Total"
+              },
+              {
+                "text": "1"
+              },
+              {
+                "text": "2"
+              },
+              {
+                "text": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a column for every position of a list on the rows, reaching into each entry, with a sum per column",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 100,
+        "grandTotal": true,
+        "totalLabel": "All {{unit}}",
+        "columns": [
+          {
+            "id": "name",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{name}}",
+            "width": 50
+          },
+          {
+            "id": "shifts",
+            "kind": "pivot",
+            "over": "shifts",
+            "header": "Shift {{key}}",
+            "value": "{{value.hours}}",
+            "width": 25,
+            "align": "right",
+            "format": "0.0",
+            "total": "sum"
+          }
+        ]
+      },
+      "data": {
+        "unit": "hours",
+        "items": [
+          {
+            "name": "A",
+            "shifts": [
+              {
+                "hours": 8
+              },
+              {
+                "hours": 7.5
+              }
+            ]
+          },
+          {
+            "name": "B",
+            "shifts": [
+              {
+                "hours": 4
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "name",
+            "width": "50",
+            "align": "left"
+          },
+          {
+            "id": "shifts:1",
+            "width": "25",
+            "align": "right"
+          },
+          {
+            "id": "shifts:2",
+            "width": "25",
+            "align": "right"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "Name"
+            },
+            {
+              "text": "Shift 1"
+            },
+            {
+              "text": "Shift 2"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "A"
+              },
+              {
+                "text": "8.0"
+              },
+              {
+                "text": "7.5"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "B"
+              },
+              {
+                "text": "4.0"
+              },
+              {
+                "text": ""
+              }
+            ]
+          },
+          {
+            "kind": "total",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "All hours"
+              },
+              {
+                "text": "12.0"
+              },
+              {
+                "text": "7.5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a generated cell can show its key and fields of its row beside the value",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 90,
+        "columns": [
+          {
+            "id": "m",
+            "kind": "pivot",
+            "over": "marks",
+            "header": "{{key}}",
+            "value": "{{name}} {{key}}={{value}}",
+            "width": 30
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "name": "A",
+            "marks": {
+              "x": 1,
+              "y": 2
+            }
+          },
+          {
+            "name": "B",
+            "marks": {
+              "y": 3
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "m:x",
+            "width": "45",
+            "align": "left"
+          },
+          {
+            "id": "m:y",
+            "width": "45",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "x"
+            },
+            {
+              "text": "y"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "A x=1"
+              },
+              {
+                "text": "A y=2"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "B x="
+              },
+              {
+                "text": "B y=3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "rows that lack the group's field form a group of their own, with an empty heading",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 50,
+        "groups": [
+          {
+            "field": "g"
+          }
+        ],
+        "columns": [
+          {
+            "id": "n",
+            "kind": "value",
+            "header": "N",
+            "value": "{{n}}",
+            "width": 50
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "g": "a",
+            "n": 1
+          },
+          {
+            "n": 2
+          },
+          {
+            "g": "a",
+            "n": 3
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "n",
+            "width": "50",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "N"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "1"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "3"
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": ""
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "with an empty list there are no rows and no generated columns, and a sum is zero",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 100,
+        "grandTotal": true,
+        "groups": [
+          {
+            "field": "g",
+            "subtotal": true
+          }
+        ],
+        "columns": [
+          {
+            "id": "n",
+            "kind": "value",
+            "header": "N",
+            "value": "{{n}}",
+            "width": 50,
+            "total": "sum",
+            "format": "0.00"
+          },
+          {
+            "id": "d",
+            "kind": "pivot",
+            "over": "d",
+            "title": "Days",
+            "header": "{{key}}",
+            "value": "{{value}}",
+            "width": 10
+          }
+        ]
+      },
+      "data": {
+        "items": []
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "n",
+            "width": "100",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "N"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "total",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "0.00"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "with no list in the data the table is as for an empty one, and says the list is missing",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 100,
+        "columns": [
+          {
+            "id": "n",
+            "kind": "value",
+            "header": "N",
+            "value": "{{n}}",
+            "width": 50
+          },
+          {
+            "id": "m",
+            "kind": "value",
+            "header": "In {{currency}}",
+            "value": "Total {{currency}}",
+            "width": 50
+          }
+        ]
+      },
+      "data": {
+        "currency": "BDT"
+      },
+      "expected": {
+        "hasList": false,
+        "columns": [
+          {
+            "id": "n",
+            "width": "50",
+            "align": "left"
+          },
+          {
+            "id": "m",
+            "width": "50",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "N"
+            },
+            {
+              "text": "In BDT"
+            }
+          ]
+        ],
+        "rows": []
+      }
+    },
+    {
+      "name": "generated columns with whole-number keys come first in number order, then the other keys as written",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 60,
+        "columns": [
+          {
+            "id": "d",
+            "kind": "pivot",
+            "over": "d",
+            "header": "{{key}}",
+            "value": "{{value}}",
+            "width": 10
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "d": {
+              "10": "j",
+              "b": "x",
+              "2": "k",
+              "01": "y"
+            }
+          },
+          {
+            "d": {
+              "1": "a",
+              "a": "z",
+              "2": "m"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "d:2",
+            "width": "10",
+            "align": "left"
+          },
+          {
+            "id": "d:10",
+            "width": "10",
+            "align": "left"
+          },
+          {
+            "id": "d:b",
+            "width": "10",
+            "align": "left"
+          },
+          {
+            "id": "d:01",
+            "width": "10",
+            "align": "left"
+          },
+          {
+            "id": "d:1",
+            "width": "10",
+            "align": "left"
+          },
+          {
+            "id": "d:a",
+            "width": "10",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "2"
+            },
+            {
+              "text": "10"
+            },
+            {
+              "text": "b"
+            },
+            {
+              "text": "01"
+            },
+            {
+              "text": "1"
+            },
+            {
+              "text": "a"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "k"
+              },
+              {
+                "text": "j"
+              },
+              {
+                "text": "x"
+              },
+              {
+                "text": "y"
+              },
+              {
+                "text": ""
+              },
+              {
+                "text": ""
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "m"
+              },
+              {
+                "text": ""
+              },
+              {
+                "text": ""
+              },
+              {
+                "text": ""
+              },
+              {
+                "text": "a"
+              },
+              {
+                "text": "z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "{{#}} numbers the rows as they print, through every group, and prints nothing in a heading or a total",
+      "table": {
+        "id": "t",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "data": "items",
+        "width": 90,
+        "grandTotal": true,
+        "totalLabel": "Total {{#}}",
+        "groups": [
+          {
+            "field": "g",
+            "header": "Group {{g}} {{#}}"
+          }
+        ],
+        "columns": [
+          {
+            "id": "sl",
+            "kind": "value",
+            "header": "SL {{#}}",
+            "value": "{{#}}",
+            "width": 10,
+            "align": "right"
+          },
+          {
+            "id": "n",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{#}}. {{n}}",
+            "width": 60
+          },
+          {
+            "id": "v",
+            "kind": "value",
+            "header": "V",
+            "value": "{{v}}",
+            "width": 20,
+            "total": "sum"
+          }
+        ]
+      },
+      "data": {
+        "items": [
+          {
+            "g": "b",
+            "n": "x",
+            "v": 1
+          },
+          {
+            "g": "a",
+            "n": "y",
+            "v": 2
+          },
+          {
+            "g": "b",
+            "n": "z",
+            "v": 3
+          }
+        ]
+      },
+      "expected": {
+        "hasList": true,
+        "columns": [
+          {
+            "id": "sl",
+            "width": "10",
+            "align": "right"
+          },
+          {
+            "id": "n",
+            "width": "60",
+            "align": "left"
+          },
+          {
+            "id": "v",
+            "width": "20",
+            "align": "left"
+          }
+        ],
+        "header": [
+          [
+            {
+              "text": "SL "
+            },
+            {
+              "text": "Name"
+            },
+            {
+              "text": "V"
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Group b ",
+                "colSpan": 3
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "1"
+              },
+              {
+                "text": "1. x"
+              },
+              {
+                "text": "1"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "2"
+              },
+              {
+                "text": "2. z"
+              },
+              {
+                "text": "3"
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "level": 1,
+            "break": false,
+            "cells": [
+              {
+                "text": "Group a ",
+                "colSpan": 3
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "3"
+              },
+              {
+                "text": "3. y"
+              },
+              {
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "kind": "total",
+            "level": 0,
+            "break": false,
+            "cells": [
+              {
+                "text": "Total ",
+                "colSpan": 2
+              },
+              {
+                "text": "6"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

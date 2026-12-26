@@ -1,0 +1,1030 @@
+/* ---------------------------------------------------------------- frame */
+
+.shell {
+  display: grid;
+  grid-template-rows: 44px auto minmax(0, 1fr) auto 26px;
+  height: 100vh;
+  min-width: 1100px;
+  background: var(--panel);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.back {
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--rule);
+}
+
+.title {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key {
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.saveState {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+
+.dotUnsaved {
+  background: var(--yellow);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented button {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.zoom {
+  min-width: 46px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- messages under the top bar */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.noticeError {
+  border-left: 3px solid var(--red);
+  background: var(--red-wash);
+}
+
+.noticeWarning {
+  border-left: 3px solid var(--yellow);
+}
+
+.noticeBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.noticeBody ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+}
+
+.noticeBody code {
+  font-family: inherit;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- work area */
+
+.work {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 288px;
+  min-height: 0;
+}
+
+.rail,
+.inspector {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+}
+
+.rail {
+  border-right: 1px solid var(--rule);
+}
+
+.inspector {
+  border-left: 1px solid var(--rule);
+}
+
+.section {
+  padding: 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sectionTitle {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.sectionHint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------- palette, fields, layers */
+
+.paletteItem,
+.fieldRow,
+.layerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.paletteItem {
+  border-color: var(--rule);
+  background: var(--paper);
+  font-weight: 500;
+}
+
+.paletteItem:hover,
+.fieldRow:hover {
+  border-color: var(--ink-faint);
+  background: var(--paper);
+}
+
+.glyph {
+  flex: none;
+}
+
+/* One name per row: the list grows as element types are added, and no name is ever cut short. */
+.palette {
+  display: grid;
+  gap: 4px;
+}
+
+.assetRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.assetRow:hover {
+  border-color: var(--ink-faint);
+  background: var(--paper);
+}
+
+.thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* The real file input stays in the page for assistive technology; the button beside it opens it. */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.railProblem {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+/* A list in the data: it can be dragged to the page as a table, so it looks like a field, in the weight of a group. */
+.listRow {
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.fieldGroup {
+  margin: 6px 0 2px;
+  padding-left: 8px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.fieldChildren {
+  margin-left: 9px;
+  padding-left: 6px;
+  border-left: 1px solid var(--rule);
+}
+
+.fieldName {
+  flex: none;
+}
+
+.fieldSample {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--ink-faint);
+}
+
+.layerRow {
+  cursor: pointer;
+}
+
+.layerRow:hover {
+  background: var(--rule-soft);
+}
+
+.layerRow[aria-current="true"] {
+  border-color: var(--cyan);
+  background: var(--cyan-wash);
+}
+
+.layerText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layerEmpty {
+  color: var(--ink-faint);
+}
+
+.layerActions {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 50;
+  padding: 3px 8px;
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 4px 12px rgba(20, 23, 26, 0.18);
+  font-weight: 500;
+  pointer-events: none;
+  transform: translate(10px, 10px);
+}
+
+/* ---------------------------------------------------------------- stage: rulers and the page on the desk */
+
+.stageFrame {
+  display: grid;
+  grid-template: 22px minmax(0, 1fr) / 22px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--desk);
+}
+
+.rulerCorner,
+.rulerTop,
+.rulerLeft {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.rulerCorner {
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.rulerTop {
+  border-bottom: 1px solid var(--rule);
+}
+
+.rulerLeft {
+  border-right: 1px solid var(--rule);
+}
+
+.rulerTop svg,
+.rulerLeft svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.rulerTick {
+  stroke: var(--ink-faint);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.rulerLabel {
+  fill: var(--ink-soft);
+  font: 10px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.rulerExtent {
+  fill: var(--cyan);
+  fill-opacity: 0.28;
+}
+
+.rulerEdge {
+  stroke: var(--cyan);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.rulerMargin {
+  fill: var(--ink);
+  fill-opacity: 0.06;
+}
+
+.rulerPointer {
+  position: absolute;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.rulerTop .rulerPointer {
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+
+.rulerLeft .rulerPointer {
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.scroller {
+  position: relative;
+  overflow: auto;
+}
+
+.stageInner {
+  position: relative;
+}
+
+.pageSlot {
+  position: absolute;
+  /* The one shadow in the interface: it lifts the sheet off the desk. */
+  box-shadow: 0 1px 2px rgba(20, 23, 26, 0.18), 0 8px 24px rgba(20, 23, 26, 0.12);
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--paper);
+  transform-origin: 0 0;
+}
+
+.printable {
+  position: absolute;
+  /* Margin guide, in the magenta print layout tools use for margins. Drawn outside the area so it never covers content. */
+  outline: calc(1px / var(--zoom)) dashed var(--magenta);
+}
+
+/*
+  Bands are placed where they print: header at the top, footer at the bottom, body between.
+  The engine's stylesheet makes a band position: relative; the longer selector here wins over it whichever loads last.
+*/
+.printable > .band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  cursor: default;
+}
+
+/* A header or footer keeps its height on every page, so what does not fit is cut off, here as in the PDF. */
+.bandRepeats {
+  overflow: hidden;
+}
+
+.bandDropTarget {
+  background: var(--cyan-wash);
+}
+
+.bandHint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 9pt var(--font-ui);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+/* The boundary of a repeating band, edge to edge across the sheet. The line is thin; the strip that takes the pointer is not. */
+.bandEdge {
+  position: absolute;
+  height: calc(9px / var(--zoom));
+  margin-top: calc(-4.5px / var(--zoom));
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.bandEdge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  border-top: calc(1px / var(--zoom)) dashed var(--ink-faint);
+}
+
+.bandEdge:hover::after {
+  border-top: calc(2px / var(--zoom)) solid var(--cyan);
+  margin-top: calc(-0.5px / var(--zoom));
+}
+
+/* Band names stand on the desk to the left of the sheet, so they never cover the design. */
+.bandName {
+  position: absolute;
+  right: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 48px;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.emptyHint {
+  position: absolute;
+  top: 28mm;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 11pt var(--font-ui);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+/* Designer-only chrome on elements. None of it affects layout, so the canvas still matches the PDF. */
+.element {
+  cursor: move;
+  outline: calc(1px / var(--zoom)) dotted var(--rule);
+  user-select: none;
+  touch-action: none;
+}
+
+.element:hover {
+  outline: calc(1px / var(--zoom)) solid var(--cyan);
+}
+
+/* A table on the canvas keeps the engine's look. Its cells do not take the pointer, so a press anywhere moves the table. */
+table.element th,
+table.element td {
+  cursor: move;
+}
+
+.imagePlaceholder {
+  display: grid;
+  place-items: center;
+  padding: 1mm;
+  overflow: hidden;
+  background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 2mm, var(--paper) 2mm, var(--paper) 4mm);
+  font: 8pt var(--font-ui);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.lineHit {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+}
+
+.lineHit:hover {
+  background: var(--cyan-wash);
+}
+
+.selection {
+  position: absolute;
+  outline: calc(1.5px / var(--zoom)) solid var(--cyan);
+  pointer-events: none;
+}
+
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 1.5px solid var(--cyan);
+  background: var(--paper);
+  transform: scale(calc(1 / var(--zoom)));
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* ---------------------------------------------------------------- inspector */
+
+.field {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+
+.bandSetting + .bandSetting {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--cyan);
+}
+
+.bandWarning {
+  margin: -2px 0 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.columnEditor {
+  margin: 2px 0 8px;
+  padding: 8px 8px 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.columnRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.columnRow:hover,
+.columnRow[aria-expanded="true"] {
+  border-color: var(--rule);
+  background: var(--paper);
+}
+
+.columnNumber {
+  flex: none;
+  width: 14px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.columnWidth {
+  flex: none;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.fieldProblem {
+  margin: -6px 0 10px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.formatExample {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.formatExample strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.withUnit {
+  position: relative;
+}
+
+.withUnit input {
+  padding-right: 26px;
+  text-align: right;
+}
+
+.unit {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.toggles {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.toggle {
+  flex: 1;
+  height: 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.colorRow {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 6px;
+}
+
+.colorRow input[type="color"] {
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.elementId {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------- sample data drawer */
+
+.drawer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 220px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.drawerTitle {
+  font-weight: 600;
+}
+
+.drawerNote {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.drawerError {
+  flex: 1;
+  color: var(--red);
+}
+
+.drawerText {
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px;
+  border: 0;
+  outline-offset: -2px;
+  resize: none;
+  font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  tab-size: 2;
+}
+
+/* ---------------------------------------------------------------- status bar */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusButton {
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.statusButton:hover {
+  background: var(--rule-soft);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- preview dialog */
+
+.dialog {
+  width: min(1000px, 92vw);
+  height: 90vh;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(20, 23, 26, 0.3);
+}
+
+.dialog::backdrop {
+  background: rgba(20, 23, 26, 0.45);
+}
+
+.dialogInner {
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  height: 100%;
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dialogTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dialogBody {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: var(--desk);
+  color: var(--ink-soft);
+}
+
+.dialogBody iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- whole-screen states */
+
+.centered {
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  height: 100vh;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.centered h1 {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- export menu and the Integrate dialog */
+
+.menu {
+  position: relative;
+}
+
+.menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menuList {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.menuList button {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuList button:hover {
+  background: var(--rule-soft);
+}
+
+.integrate {
+  height: auto;
+  max-height: 90vh;
+}
+
+.integrate .dialogInner {
+  height: auto;
+  max-height: calc(90vh - 2px);
+}
+
+.integrateBody {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px 16px;
+}
+
+.integrateBody p {
+  max-width: 76ch;
+  margin-bottom: 12px;
+}
+
+.integrateBody code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--rule-soft);
+}
+
+.integrateNote {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.code {
+  max-height: 44vh;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.menuList hr {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.menuList button {
+  white-space: nowrap;
+}
+
+/* The top bar keeps every control on one line; the template's name gives way first. */
+.topbar > * {
+  flex: none;
+}
+
+.topbar > .title {
+  flex: 0 1 auto;
+}
+
+.topbar > .spacer {
+  flex: 1 1 0;
+}
+
+.segmented button {
+  white-space: nowrap;
+}
+
+/* A file chooser is as wide as the browser makes it. Inside a panel it must not be wider than the panel. */
+.fileChooser {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 12px;
+}

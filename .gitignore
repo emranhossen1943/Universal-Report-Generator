@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Node and Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.local
+.env.*.local
+
+# Local databases and generated output
+*.db
+*.db-shm
+*.db-wal
+
+# Editors and OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db

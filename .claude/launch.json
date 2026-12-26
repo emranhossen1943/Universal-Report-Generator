@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "report-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "services/report-api", "--launch-profile", "http"],
+      "port": 5080
+    },
+    {
+      "name": "designer-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "apps/designer-web", "run", "dev"],
+      "port": 3100
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Build output and generated files. Rendered PDFs embed fonts read from this machine, so they stay out of git.
+bin/
+obj/
+out/

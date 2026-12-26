@@ -1,0 +1,505 @@
+{
+  "description": "How a format pattern shows a value. The engine (C#) and the designer (TypeScript) are both tested against these cases, so the sample view on the canvas and the PDF cannot drift apart. A pattern with # or 0 outside quotes formats numbers; any other pattern formats dates.",
+  "cases": [
+    {
+      "name": "#,##0.00 with 1234567.5",
+      "pattern": "#,##0.00",
+      "value": 1234567.5,
+      "expected": "1,234,567.50"
+    },
+    {
+      "name": "#,##0.00 with 0",
+      "pattern": "#,##0.00",
+      "value": 0,
+      "expected": "0.00"
+    },
+    {
+      "name": "#,##0.00 with -1234.5",
+      "pattern": "#,##0.00",
+      "value": -1234.5,
+      "expected": "-1,234.50"
+    },
+    {
+      "name": "#,##0.00 with 12",
+      "pattern": "#,##0.00",
+      "value": 12,
+      "expected": "12.00"
+    },
+    {
+      "name": "#,##0 with 1234.5",
+      "pattern": "#,##0",
+      "value": 1234.5,
+      "expected": "1,235",
+      "note": "halves round away from zero"
+    },
+    {
+      "name": "#,##0 with -0.4",
+      "pattern": "#,##0",
+      "value": -0.4,
+      "expected": "0",
+      "note": "a value that rounds to zero has no minus sign"
+    },
+    {
+      "name": "#,##0.00 with -0.001",
+      "pattern": "#,##0.00",
+      "value": -0.001,
+      "expected": "0.00"
+    },
+    {
+      "name": "0.00 with 1234.565",
+      "pattern": "0.00",
+      "value": 1234.565,
+      "expected": "1234.57",
+      "note": "worked on as decimal digits: binary floating point would give 1234.56"
+    },
+    {
+      "name": "0.00 with 1.005",
+      "pattern": "0.00",
+      "value": 1.005,
+      "expected": "1.01"
+    },
+    {
+      "name": "#,##0.00 with 999.995",
+      "pattern": "#,##0.00",
+      "value": 999.995,
+      "expected": "1,000.00",
+      "note": "rounding carries into a new digit"
+    },
+    {
+      "name": "0 with 0.5",
+      "pattern": "0",
+      "value": 0.5,
+      "expected": "1"
+    },
+    {
+      "name": "0 with -0.5",
+      "pattern": "0",
+      "value": -0.5,
+      "expected": "-1"
+    },
+    {
+      "name": "0 with 2.5",
+      "pattern": "0",
+      "value": 2.5,
+      "expected": "3"
+    },
+    {
+      "name": "0 with -2.5",
+      "pattern": "0",
+      "value": -2.5,
+      "expected": "-3"
+    },
+    {
+      "name": "0.## with 2.5",
+      "pattern": "0.##",
+      "value": 2.5,
+      "expected": "2.5"
+    },
+    {
+      "name": "0.## with 2",
+      "pattern": "0.##",
+      "value": 2,
+      "expected": "2"
+    },
+    {
+      "name": "0.## with 2.456",
+      "pattern": "0.##",
+      "value": 2.456,
+      "expected": "2.46"
+    },
+    {
+      "name": "#,##0.### with 1234.5",
+      "pattern": "#,##0.###",
+      "value": 1234.5,
+      "expected": "1,234.5"
+    },
+    {
+      "name": "#,##,##0.00 with 12345678.9",
+      "pattern": "#,##,##0.00",
+      "value": 12345678.9,
+      "expected": "1,23,45,678.90",
+      "note": "lakh and crore grouping: three digits, then twos"
+    },
+    {
+      "name": "#,##,##0 with 100000",
+      "pattern": "#,##,##0",
+      "value": 100000,
+      "expected": "1,00,000"
+    },
+    {
+      "name": "#,##,##0 with 999",
+      "pattern": "#,##,##0",
+      "value": 999,
+      "expected": "999"
+    },
+    {
+      "name": "0.0% with 0.1234",
+      "pattern": "0.0%",
+      "value": 0.1234,
+      "expected": "12.3%"
+    },
+    {
+      "name": "0% with 0.125",
+      "pattern": "0%",
+      "value": 0.125,
+      "expected": "13%"
+    },
+    {
+      "name": "0.0% with 100",
+      "pattern": "0.0%",
+      "value": 100,
+      "expected": "10000.0%"
+    },
+    {
+      "name": "BDT #,##0.00 with 50000",
+      "pattern": "BDT #,##0.00",
+      "value": 50000,
+      "expected": "BDT 50,000.00"
+    },
+    {
+      "name": "$#,##0.00 with \"1234.5\"",
+      "pattern": "$#,##0.00",
+      "value": "1234.5",
+      "expected": "$1,234.50",
+      "note": "a number sent as text"
+    },
+    {
+      "name": "Rs. #,##0 with 1500",
+      "pattern": "Rs. #,##0",
+      "value": 1500,
+      "expected": "Rs. 1,500",
+      "note": "a full stop before the number is fixed text"
+    },
+    {
+      "name": "#,##0. with 12",
+      "pattern": "#,##0.",
+      "value": 12,
+      "expected": "12.",
+      "note": "a full stop after the number is fixed text"
+    },
+    {
+      "name": "#,##0.00 'units' with 3",
+      "pattern": "#,##0.00 'units'",
+      "value": 3,
+      "expected": "3.00 units"
+    },
+    {
+      "name": "#,##0.00;(#,##0.00) with -1234.5",
+      "pattern": "#,##0.00;(#,##0.00)",
+      "value": -1234.5,
+      "expected": "(1,234.50)"
+    },
+    {
+      "name": "#,##0.00;(#,##0.00) with 1234.5",
+      "pattern": "#,##0.00;(#,##0.00)",
+      "value": 1234.5,
+      "expected": "1,234.50"
+    },
+    {
+      "name": "+#,##0;-#,##0 with 5",
+      "pattern": "+#,##0;-#,##0",
+      "value": 5,
+      "expected": "+5"
+    },
+    {
+      "name": "+#,##0;-#,##0 with -5",
+      "pattern": "+#,##0;-#,##0",
+      "value": -5,
+      "expected": "-5"
+    },
+    {
+      "name": "000 with 7",
+      "pattern": "000",
+      "value": 7,
+      "expected": "007"
+    },
+    {
+      "name": "#.00 with 0.5",
+      "pattern": "#.00",
+      "value": 0.5,
+      "expected": ".50"
+    },
+    {
+      "name": "# with 0",
+      "pattern": "#",
+      "value": 0,
+      "expected": "0"
+    },
+    {
+      "name": "0.0 with \" 42 \"",
+      "pattern": "0.0",
+      "value": " 42 ",
+      "expected": "42.0"
+    },
+    {
+      "name": "0.00 with \"00123\"",
+      "pattern": "0.00",
+      "value": "00123",
+      "expected": "123.00"
+    },
+    {
+      "name": "#,##0.00 with \"abc\"",
+      "pattern": "#,##0.00",
+      "value": "abc",
+      "expected": "abc",
+      "note": "not a number: printed as sent"
+    },
+    {
+      "name": "#,##0.00 with \"1,234\"",
+      "pattern": "#,##0.00",
+      "value": "1,234",
+      "expected": "1,234",
+      "note": "text with a comma is not a plain number"
+    },
+    {
+      "name": "#,##0.00 with \"1e5\"",
+      "pattern": "#,##0.00",
+      "value": "1e5",
+      "expected": "1e5"
+    },
+    {
+      "name": "#,##0.00 with true",
+      "pattern": "#,##0.00",
+      "value": true,
+      "expected": "true"
+    },
+    {
+      "name": "#,##0.00 with null",
+      "pattern": "#,##0.00",
+      "value": null,
+      "expected": ""
+    },
+    {
+      "name": "#,##0.00 with \"2026-12-24\"",
+      "pattern": "#,##0.00",
+      "value": "2026-12-24",
+      "expected": "2026-12-24"
+    },
+    {
+      "name": "dd/MM/yyyy with \"2026-12-24\"",
+      "pattern": "dd/MM/yyyy",
+      "value": "2026-12-24",
+      "expected": "24/12/2026"
+    },
+    {
+      "name": "dd-MMM-yy with \"2026-12-24\"",
+      "pattern": "dd-MMM-yy",
+      "value": "2026-12-24",
+      "expected": "24-Dec-26"
+    },
+    {
+      "name": "d MMMM yyyy with \"2026-01-05\"",
+      "pattern": "d MMMM yyyy",
+      "value": "2026-01-05",
+      "expected": "5 January 2026"
+    },
+    {
+      "name": "dddd, d MMM yyyy with \"2026-12-24\"",
+      "pattern": "dddd, d MMM yyyy",
+      "value": "2026-12-24",
+      "expected": "Thursday, 24 Dec 2026"
+    },
+    {
+      "name": "ddd with \"2026-12-27\"",
+      "pattern": "ddd",
+      "value": "2026-12-27",
+      "expected": "Sun"
+    },
+    {
+      "name": "dddd with \"2024-02-29\"",
+      "pattern": "dddd",
+      "value": "2024-02-29",
+      "expected": "Thursday",
+      "note": "a leap day"
+    },
+    {
+      "name": "MMMM yyyy with \"2024-02-29\"",
+      "pattern": "MMMM yyyy",
+      "value": "2024-02-29",
+      "expected": "February 2024"
+    },
+    {
+      "name": "yy with \"2005-03-04\"",
+      "pattern": "yy",
+      "value": "2005-03-04",
+      "expected": "05"
+    },
+    {
+      "name": "d/M/yyyy with \"2026-03-04\"",
+      "pattern": "d/M/yyyy",
+      "value": "2026-03-04",
+      "expected": "4/3/2026"
+    },
+    {
+      "name": "yyyy-MM-dd with \"2026-12-24T10:30:00\"",
+      "pattern": "yyyy-MM-dd",
+      "value": "2026-12-24T10:30:00",
+      "expected": "2026-12-24"
+    },
+    {
+      "name": "d MMM yyyy 'at' HH:mm with \"2026-12-24 09:00:00\"",
+      "pattern": "d MMM yyyy 'at' HH:mm",
+      "value": "2026-12-24 09:00:00",
+      "expected": "24 Dec 2026 at 09:00",
+      "note": "a space between date and time, and fixed words in quotes"
+    },
+    {
+      "name": "hh:mm tt with \"2026-12-24T14:05:09\"",
+      "pattern": "hh:mm tt",
+      "value": "2026-12-24T14:05:09",
+      "expected": "02:05 PM"
+    },
+    {
+      "name": "h:mm tt with \"2026-12-24T00:05:00\"",
+      "pattern": "h:mm tt",
+      "value": "2026-12-24T00:05:00",
+      "expected": "12:05 AM"
+    },
+    {
+      "name": "h:mm tt with \"2026-12-24T12:00\"",
+      "pattern": "h:mm tt",
+      "value": "2026-12-24T12:00",
+      "expected": "12:00 PM"
+    },
+    {
+      "name": "H:m:s with \"2026-12-24T04:05:09\"",
+      "pattern": "H:m:s",
+      "value": "2026-12-24T04:05:09",
+      "expected": "4:5:9"
+    },
+    {
+      "name": "HH:mm:ss with \"2026-12-24\"",
+      "pattern": "HH:mm:ss",
+      "value": "2026-12-24",
+      "expected": "00:00:00",
+      "note": "a date with no time is midnight"
+    },
+    {
+      "name": "dd/MM/yyyy HH:mm with \"2026-12-24T18:30:00Z\"",
+      "pattern": "dd/MM/yyyy HH:mm",
+      "value": "2026-12-24T18:30:00Z",
+      "expected": "24/12/2026 18:30",
+      "note": "without a time zone in the request, UTC"
+    },
+    {
+      "name": "dd/MM/yyyy HH:mm with \"2026-12-24T18:30:00Z\" in Asia/Dhaka",
+      "pattern": "dd/MM/yyyy HH:mm",
+      "value": "2026-12-24T18:30:00Z",
+      "timeZone": "Asia/Dhaka",
+      "expected": "25/12/2026 00:30"
+    },
+    {
+      "name": "dd/MM/yyyy HH:mm with \"2026-12-24T10:30:00+06:00\" in UTC",
+      "pattern": "dd/MM/yyyy HH:mm",
+      "value": "2026-12-24T10:30:00+06:00",
+      "timeZone": "UTC",
+      "expected": "24/12/2026 04:30"
+    },
+    {
+      "name": "HH:mm with \"2026-12-24T10:30:00+0600\" in UTC",
+      "pattern": "HH:mm",
+      "value": "2026-12-24T10:30:00+0600",
+      "timeZone": "UTC",
+      "expected": "04:30"
+    },
+    {
+      "name": "dd/MM/yyyy HH:mm:ss with \"2026-12-24T23:59:59.999Z\" in Asia/Kolkata",
+      "pattern": "dd/MM/yyyy HH:mm:ss",
+      "value": "2026-12-24T23:59:59.999Z",
+      "timeZone": "Asia/Kolkata",
+      "expected": "25/12/2026 05:29:59"
+    },
+    {
+      "name": "HH:mm with \"2026-07-01T12:00:00Z\" in Europe/London",
+      "pattern": "HH:mm",
+      "value": "2026-07-01T12:00:00Z",
+      "timeZone": "Europe/London",
+      "expected": "13:00",
+      "note": "summer time"
+    },
+    {
+      "name": "HH:mm with \"2026-03-08T07:30:00Z\" in America/New_York",
+      "pattern": "HH:mm",
+      "value": "2026-03-08T07:30:00Z",
+      "timeZone": "America/New_York",
+      "expected": "03:30",
+      "note": "half an hour after the clocks went forward"
+    },
+    {
+      "name": "dd/MM/yyyy with \"2026-12-24\" in America/New_York",
+      "pattern": "dd/MM/yyyy",
+      "value": "2026-12-24",
+      "timeZone": "America/New_York",
+      "expected": "24/12/2026",
+      "note": "a date with no time is never moved"
+    },
+    {
+      "name": "dd/MM/yyyy HH:mm with \"2026-12-24T10:30:00\" in Asia/Dhaka",
+      "pattern": "dd/MM/yyyy HH:mm",
+      "value": "2026-12-24T10:30:00",
+      "timeZone": "Asia/Dhaka",
+      "expected": "24/12/2026 10:30",
+      "note": "a time with no Z or offset is shown as written"
+    },
+    {
+      "name": "yyyy-MM-dd with \"24/12/2026\"",
+      "pattern": "yyyy-MM-dd",
+      "value": "24/12/2026",
+      "expected": "24/12/2026",
+      "note": "not ISO 8601: printed as sent"
+    },
+    {
+      "name": "dd/MM/yyyy with \"2026-02-30\"",
+      "pattern": "dd/MM/yyyy",
+      "value": "2026-02-30",
+      "expected": "2026-02-30",
+      "note": "not a real date: printed as sent"
+    },
+    {
+      "name": "dd/MM/yyyy with \"2026-12-24T25:00:00\"",
+      "pattern": "dd/MM/yyyy",
+      "value": "2026-12-24T25:00:00",
+      "expected": "2026-12-24T25:00:00"
+    },
+    {
+      "name": "dd/MM/yyyy with 20261224",
+      "pattern": "dd/MM/yyyy",
+      "value": 20261224,
+      "expected": "20261224",
+      "note": "a number is not a date"
+    },
+    {
+      "name": "dd/MM/yyyy with null",
+      "pattern": "dd/MM/yyyy",
+      "value": null,
+      "expected": ""
+    }
+  ],
+  "invalid": [
+    "",
+    "   ",
+    "0#",
+    "#0#",
+    "# 0",
+    "#,##0.0.0",
+    "#,,##0",
+    "0.0,0",
+    "0.#0",
+    "#;#;#",
+    "#,##0.00;(neg)",
+    "y",
+    "yyy",
+    "ddddd",
+    "MMMMM",
+    "HHH",
+    "sss",
+    "t",
+    "dd/MM/YYYY",
+    "hh:mm a",
+    "at dd",
+    "x",
+    "'open",
+    "dd 'of MMM",
+    "/-/"
+  ]
+}

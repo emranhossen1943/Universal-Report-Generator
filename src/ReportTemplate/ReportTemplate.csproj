@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- NJsonSchema (MIT) validates templates against schema/template.schema.json. -->
+    <PackageReference Include="NJsonSchema" Version="11.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The schema file is the single source of truth. It is embedded, never copied. -->
+    <EmbeddedResource Include="..\..\schema\template.schema.json" LogicalName="template.schema.json" Link="template.schema.json" />
+  </ItemGroup>
+
+</Project>

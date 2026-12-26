@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ReportTemplate\ReportTemplate.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built-in fonts (Noto Sans, SIL Open Font License 1.1). The same files are served to the designer. -->
+    <EmbeddedResource Include="Fonts\*.woff2" LogicalName="fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

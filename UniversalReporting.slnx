@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/dotnet-host/">
+    <Project Path="samples/dotnet-host/SampleHost.csproj" />
+  </Folder>
+  <Folder Name="/services/" />
+  <Folder Name="/services/report-api/">
+    <Project Path="services/report-api/ReportApi.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ReportContracts/ReportContracts.csproj" />
+    <Project Path="src/ReportEngine/ReportEngine.csproj" />
+    <Project Path="src/ReportRenderers.Excel/ReportRenderers.Excel.csproj" />
+    <Project Path="src/ReportRenderers.Pdf/ReportRenderers.Pdf.csproj" />
+    <Project Path="src/ReportTemplate/ReportTemplate.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UniversalReporting.Tests/UniversalReporting.Tests.csproj" />
+  </Folder>
+</Solution>

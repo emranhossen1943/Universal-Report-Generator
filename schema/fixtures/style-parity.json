@@ -1,0 +1,243 @@
+{
+  "description": "How an element becomes CSS. The engine (C#) and the designer canvas (TypeScript) are both tested against these cases, so the canvas and the PDF cannot drift apart.",
+  "cases": [
+    {
+      "name": "an element with no style takes the fallback style",
+      "defaultStyle": null,
+      "element": {
+        "id": "a",
+        "type": "text",
+        "x": 10,
+        "y": 20,
+        "width": 80,
+        "height": 8,
+        "text": "Hello"
+      },
+      "classes": "ur-el ur-text ur-va-top",
+      "style": "left:10mm;top:20mm;width:80mm;height:8mm;font-family:'Noto Sans';font-size:10pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;text-align:left;line-height:1.3"
+    },
+    {
+      "name": "the element's style wins over the template default, which wins over the fallback",
+      "defaultStyle": {
+        "fontSize": 12,
+        "color": "#333333",
+        "align": "right"
+      },
+      "element": {
+        "id": "b",
+        "type": "text",
+        "x": 0.5,
+        "y": 12.25,
+        "width": 186,
+        "height": 10.125,
+        "text": "Title",
+        "style": {
+          "fontSize": 18,
+          "fontWeight": "bold",
+          "italic": true,
+          "underline": true,
+          "verticalAlign": "middle",
+          "lineHeight": 1.15
+        }
+      },
+      "classes": "ur-el ur-text ur-va-middle",
+      "style": "left:0.5mm;top:12.25mm;width:186mm;height:10.125mm;font-family:'Noto Sans';font-size:18pt;font-weight:700;font-style:italic;text-decoration:underline;color:#333333;text-align:right;line-height:1.15"
+    },
+    {
+      "name": "an element that grows keeps its design height as a minimum",
+      "defaultStyle": {
+        "align": "justify",
+        "verticalAlign": "bottom"
+      },
+      "element": {
+        "id": "c",
+        "type": "text",
+        "x": 3.3333,
+        "y": 0,
+        "width": 50,
+        "height": 6,
+        "text": "Long text",
+        "overflow": "grow"
+      },
+      "classes": "ur-el ur-text ur-va-bottom ur-grow",
+      "style": "left:3.333mm;top:0mm;width:50mm;min-height:6mm;font-family:'Noto Sans';font-size:10pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;text-align:justify;line-height:1.3"
+    },
+    {
+      "name": "numbers keep at most three decimals and round halves away from zero",
+      "defaultStyle": null,
+      "element": {
+        "id": "d",
+        "type": "text",
+        "x": 2.0625,
+        "y": -1.0625,
+        "width": 40.25,
+        "height": 5,
+        "text": "x",
+        "style": {
+          "fontSize": 9.5
+        }
+      },
+      "classes": "ur-el ur-text ur-va-top",
+      "style": "left:2.063mm;top:-1.063mm;width:40.25mm;height:5mm;font-family:'Noto Sans';font-size:9.5pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;text-align:left;line-height:1.3"
+    },
+    {
+      "name": "an image fills its box and keeps its proportions unless told otherwise",
+      "defaultStyle": null,
+      "element": {
+        "id": "e",
+        "type": "image",
+        "x": 0,
+        "y": 40,
+        "width": 30,
+        "height": 22.5,
+        "source": {
+          "kind": "asset",
+          "value": "company-logo"
+        }
+      },
+      "classes": "ur-el ur-image ur-fit-contain",
+      "style": "left:0mm;top:40mm;width:30mm;height:22.5mm"
+    },
+    {
+      "name": "an image can cover its box",
+      "defaultStyle": null,
+      "element": {
+        "id": "f",
+        "type": "image",
+        "x": 150.5,
+        "y": 12,
+        "width": 34,
+        "height": 41,
+        "source": {
+          "kind": "field",
+          "value": "employee.photo"
+        },
+        "fit": "cover"
+      },
+      "classes": "ur-el ur-image ur-fit-cover",
+      "style": "left:150.5mm;top:12mm;width:34mm;height:41mm"
+    },
+    {
+      "name": "an image can be stretched to its box",
+      "defaultStyle": null,
+      "element": {
+        "id": "g",
+        "type": "image",
+        "x": 1,
+        "y": 2,
+        "width": 3,
+        "height": 4,
+        "source": {
+          "kind": "asset",
+          "value": "stamp"
+        },
+        "fit": "stretch"
+      },
+      "classes": "ur-el ur-image ur-fit-stretch",
+      "style": "left:1mm;top:2mm;width:3mm;height:4mm"
+    },
+    {
+      "name": "a horizontal line takes the default stroke",
+      "defaultStyle": null,
+      "element": {
+        "id": "h",
+        "type": "line",
+        "x": 0,
+        "y": 26,
+        "length": 186,
+        "direction": "horizontal"
+      },
+      "classes": "ur-el ur-line",
+      "style": "left:0mm;top:26mm;width:186mm;height:0;border-top:0.3mm solid #111111"
+    },
+    {
+      "name": "a vertical line with its own stroke",
+      "defaultStyle": null,
+      "element": {
+        "id": "i",
+        "type": "line",
+        "x": 93,
+        "y": 10,
+        "length": 40.5,
+        "direction": "vertical",
+        "stroke": {
+          "width": 0.5,
+          "color": "#1f3a5f",
+          "style": "dashed"
+        }
+      },
+      "classes": "ur-el ur-line",
+      "style": "left:93mm;top:10mm;width:0;height:40.5mm;border-left:0.5mm dashed #1f3a5f"
+    },
+    {
+      "name": "a stroke that sets only its colour keeps the default width and style",
+      "defaultStyle": null,
+      "element": {
+        "id": "j",
+        "type": "line",
+        "x": 5,
+        "y": 5,
+        "length": 20,
+        "direction": "horizontal",
+        "stroke": {
+          "color": "#b00020"
+        }
+      },
+      "classes": "ur-el ur-line",
+      "style": "left:5mm;top:5mm;width:20mm;height:0;border-top:0.3mm solid #b00020"
+    },
+    {
+      "name": "a rectangle with nothing set has a thin dark border and no fill",
+      "defaultStyle": null,
+      "element": {
+        "id": "r1",
+        "type": "rectangle",
+        "x": 10,
+        "y": 20,
+        "width": 60,
+        "height": 30
+      },
+      "classes": "ur-el ur-rect",
+      "style": "left:10mm;top:20mm;width:60mm;height:30mm;border:0.3mm solid #111111;background-color:transparent;border-radius:0mm"
+    },
+    {
+      "name": "a rectangle takes its border, fill and corner radius",
+      "defaultStyle": null,
+      "element": {
+        "id": "r2",
+        "type": "rectangle",
+        "x": 0.5,
+        "y": 0,
+        "width": 186,
+        "height": 12.25,
+        "stroke": {
+          "width": 0.5,
+          "color": "#1F3A5F",
+          "style": "dashed"
+        },
+        "fill": "#eef1f4",
+        "radius": 2.5
+      },
+      "classes": "ur-el ur-rect",
+      "style": "left:0.5mm;top:0mm;width:186mm;height:12.25mm;border:0.5mm dashed #1F3A5F;background-color:#eef1f4;border-radius:2.5mm"
+    },
+    {
+      "name": "a rectangle with a border of no thickness is a plain filled box",
+      "defaultStyle": null,
+      "element": {
+        "id": "r3",
+        "type": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 40,
+        "height": 8,
+        "stroke": {
+          "width": 0
+        },
+        "fill": "#14171a"
+      },
+      "classes": "ur-el ur-rect",
+      "style": "left:0mm;top:0mm;width:40mm;height:8mm;border:0mm solid #111111;background-color:#14171a;border-radius:0mm"
+    }
+  ]
+}

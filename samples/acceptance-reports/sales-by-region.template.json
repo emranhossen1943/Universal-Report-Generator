@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.0",
+  "key": "sales-by-region",
+  "name": "Sales by region",
+  "description": "A grouped report: rows under a heading for each group, with subtotals and a grand total, in landscape with page numbers.",
+  "page": {
+    "size": "A4",
+    "orientation": "landscape",
+    "margins": {
+      "top": 12,
+      "right": 12,
+      "bottom": 12,
+      "left": 12
+    }
+  },
+  "sampleData": {
+    "company": {
+      "name": "Example Company Ltd"
+    },
+    "period": "January 2027",
+    "printedAt": "2027-02-01T09:30:00Z",
+    "preparedBy": "Accounts",
+    "items": [
+      {
+        "region": "North",
+        "invoice": "INV-1001",
+        "date": "2027-01-04",
+        "customer": "Example Traders",
+        "rep": "Asha",
+        "quantity": 12,
+        "amount": 18500.5
+      },
+      {
+        "region": "North",
+        "invoice": "INV-1007",
+        "date": "2027-01-11",
+        "customer": "Sample Stores",
+        "rep": "Asha",
+        "quantity": 4,
+        "amount": 6400
+      },
+      {
+        "region": "North",
+        "invoice": "INV-1012",
+        "date": "2027-01-19",
+        "customer": "Demo Retail",
+        "rep": "Chitra",
+        "quantity": 20,
+        "amount": 31250.25
+      },
+      {
+        "region": "South",
+        "invoice": "INV-1003",
+        "date": "2027-01-06",
+        "customer": "Model Supplies",
+        "rep": "Bilal",
+        "quantity": 7,
+        "amount": 9800
+      },
+      {
+        "region": "South",
+        "invoice": "INV-1009",
+        "date": "2027-01-14",
+        "customer": "Pattern Wholesale",
+        "rep": "Bilal",
+        "quantity": 15,
+        "amount": 22750.75
+      },
+      {
+        "region": "South",
+        "invoice": "INV-1015",
+        "date": "2027-01-27",
+        "customer": "Example Traders",
+        "rep": "Dina",
+        "quantity": 3,
+        "amount": 4125
+      }
+    ]
+  },
+  "bands": [
+    {
+      "id": "header",
+      "type": "pageHeader",
+      "height": 22,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "width": 170,
+          "height": 9,
+          "text": "Sales by region",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "period",
+          "type": "text",
+          "x": 0,
+          "y": 10,
+          "width": 170,
+          "height": 6,
+          "text": "{{period}}",
+          "style": {
+            "color": "#555555"
+          }
+        },
+        {
+          "id": "company",
+          "type": "text",
+          "x": 173,
+          "y": 0,
+          "width": 100,
+          "height": 7,
+          "text": "{{company.name}}",
+          "style": {
+            "align": "right",
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "header-rule",
+          "type": "line",
+          "x": 0,
+          "y": 19.5,
+          "length": 273,
+          "direction": "horizontal"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "type": "body",
+      "height": 154,
+      "elements": [
+        {
+          "id": "sales",
+          "type": "table",
+          "x": 0,
+          "y": 2,
+          "width": 273,
+          "data": "items",
+          "grandTotal": true,
+          "totalLabel": "Grand total",
+          "headerFill": "#e8ecf0",
+          "groups": [
+            {
+              "field": "region",
+              "header": "Region: {{region}}",
+              "subtotal": true,
+              "subtotalLabel": "Total for {{region}}"
+            }
+          ],
+          "columns": [
+            {
+              "id": "sl",
+              "kind": "value",
+              "header": "SL",
+              "value": "{{#}}",
+              "width": 12,
+              "align": "right"
+            },
+            {
+              "id": "invoice",
+              "kind": "value",
+              "header": "Invoice",
+              "value": "{{invoice}}",
+              "width": 32
+            },
+            {
+              "id": "date",
+              "kind": "value",
+              "header": "Date",
+              "value": "{{date}}",
+              "width": 26,
+              "format": "dd-MMM-yy"
+            },
+            {
+              "id": "customer",
+              "kind": "value",
+              "header": "Customer",
+              "value": "{{customer}}",
+              "width": 83
+            },
+            {
+              "id": "rep",
+              "kind": "value",
+              "header": "Sales rep",
+              "value": "{{rep}}",
+              "width": 40
+            },
+            {
+              "id": "quantity",
+              "kind": "value",
+              "header": "Quantity",
+              "value": "{{quantity}}",
+              "width": 25,
+              "align": "right",
+              "format": "#,##0",
+              "total": "sum"
+            },
+            {
+              "id": "amount",
+              "kind": "value",
+              "header": "Amount",
+              "value": "{{amount}}",
+              "width": 55,
+              "align": "right",
+              "format": "#,##0.00",
+              "total": "sum"
+            }
+          ]
+        },
+        {
+          "id": "prepared",
+          "type": "text",
+          "x": 0,
+          "y": 42,
+          "width": 120,
+          "height": 6,
+          "text": "Prepared by {{preparedBy}}",
+          "style": {
+            "fontSize": 9,
+            "color": "#555555"
+          }
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "type": "pageFooter",
+      "height": 10,
+      "elements": [
+        {
+          "id": "printed",
+          "type": "text",
+          "x": 0,
+          "y": 3,
+          "width": 140,
+          "height": 6,
+          "text": "Printed {{printedAt}}",
+          "format": "d MMM yyyy, HH:mm",
+          "style": {
+            "fontSize": 8,
+            "color": "#555555"
+          }
+        },
+        {
+          "id": "page",
+          "type": "text",
+          "x": 213,
+          "y": 3,
+          "width": 60,
+          "height": 6,
+          "text": "Page {{page}} of {{pages}}",
+          "style": {
+            "fontSize": 8,
+            "align": "right"
+          }
+        }
+      ]
+    }
+  ]
+}

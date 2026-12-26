@@ -1,0 +1,292 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:universal-reporting:template:1.0",
+  "title": "ReportTemplate",
+  "description": "A report template. Lengths and positions are in millimetres, measured from the top-left corner of the band's printable area. Font sizes are in points.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "key", "name", "page", "bands"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this schema the template was saved with.",
+      "type": "string",
+      "enum": ["1.0"]
+    },
+    "key": { "$ref": "#/definitions/key" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "page": { "$ref": "#/definitions/page" },
+    "defaultStyle": {
+      "description": "Text style used by every text element unless the element overrides it.",
+      "$ref": "#/definitions/textStyle"
+    },
+    "sampleData": {
+      "description": "Example data for the designer and for previews. Never used by a render request that supplies its own data.",
+      "type": "object"
+    },
+    "bands": {
+      "description": "Bands stack from top to bottom. At most one page header and one page footer, and at least one body band.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/definitions/band" }
+    }
+  },
+  "definitions": {
+    "key": {
+      "description": "Readable identifier, unique per tenant, that host applications call the template by.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "id": {
+      "description": "Identifier of a band or element, unique within the template.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "mm": { "type": "number", "minimum": -2000, "maximum": 2000 },
+    "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "path": {
+      "description": "Path into the data: employee.name, items[0].amount, or items[] for every row.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]*\\])?)*$",
+      "maxLength": 200
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "orientation", "margins"],
+      "properties": {
+        "size": { "type": "string", "enum": ["A4", "Letter", "Legal", "Custom"] },
+        "width": { "description": "Page width in mm. Required when size is Custom.", "$ref": "#/definitions/size" },
+        "height": { "description": "Page height in mm. Required when size is Custom.", "$ref": "#/definitions/size" },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "margins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["top", "right", "bottom", "left"],
+          "properties": {
+            "top": { "type": "number", "minimum": 0, "maximum": 500 },
+            "right": { "type": "number", "minimum": 0, "maximum": 500 },
+            "bottom": { "type": "number", "minimum": 0, "maximum": 500 },
+            "left": { "type": "number", "minimum": 0, "maximum": 500 }
+          }
+        }
+      }
+    },
+    "band": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "height", "elements"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["pageHeader", "body", "pageFooter"] },
+        "height": { "description": "Height in mm. A page header or footer keeps this height on every page. A body band grows with its content.", "$ref": "#/definitions/size" },
+        "elements": {
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/definitions/element" }
+        }
+      }
+    },
+    "element": {
+      "oneOf": [
+        { "$ref": "#/definitions/textElement" },
+        { "$ref": "#/definitions/imageElement" },
+        { "$ref": "#/definitions/lineElement" },
+        { "$ref": "#/definitions/rectangleElement" },
+        { "$ref": "#/definitions/tableElement" }
+      ]
+    },
+    "textStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": { "description": "A family from the font registry: letters, digits, spaces and hyphens.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]*$", "maxLength": 100 },
+        "fontSize": { "description": "Points.", "type": "number", "minimum": 4, "maximum": 200 },
+        "fontWeight": { "type": "string", "enum": ["normal", "bold"] },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "color": { "$ref": "#/definitions/color" },
+        "align": { "type": "string", "enum": ["left", "center", "right", "justify"] },
+        "verticalAlign": { "type": "string", "enum": ["top", "middle", "bottom"] },
+        "lineHeight": { "description": "Multiple of the font size.", "type": "number", "minimum": 0.8, "maximum": 3 }
+      }
+    },
+    "stroke": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": { "description": "Millimetres.", "type": "number", "minimum": 0, "maximum": 20 },
+        "color": { "$ref": "#/definitions/color" },
+        "style": { "type": "string", "enum": ["solid", "dashed", "dotted"] }
+      }
+    },
+    "textElement": {
+      "description": "Static text with optional {{field.path}} placeholders. In a page header or footer band, {{page}} and {{pages}} give the page number and page count.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "width", "height", "text"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["text"] },
+        "x": { "$ref": "#/definitions/mm" },
+        "y": { "$ref": "#/definitions/mm" },
+        "width": { "$ref": "#/definitions/size" },
+        "height": { "$ref": "#/definitions/size" },
+        "text": { "type": "string", "maxLength": 20000 },
+        "overflow": {
+          "description": "What happens when the text does not fit: clip it, shrink the font, or let the element grow downwards. Default clip.",
+          "type": "string",
+          "enum": ["clip", "shrink", "grow"]
+        },
+        "format": { "description": "How values from the data are shown. A pattern with # or 0 formats numbers: #,##0.00, BDT #,##,##0.00, 0.0%. Any other pattern formats dates: dd/MM/yyyy, d MMMM yyyy, HH:mm. A value the pattern does not suit prints as sent.", "type": "string", "minLength": 1, "maxLength": 100 },
+        "style": { "$ref": "#/definitions/textStyle" }
+      }
+    },
+    "imageElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "width", "height", "source"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["image"] },
+        "x": { "$ref": "#/definitions/mm" },
+        "y": { "$ref": "#/definitions/mm" },
+        "width": { "$ref": "#/definitions/size" },
+        "height": { "$ref": "#/definitions/size" },
+        "source": {
+          "description": "asset: the key of an image in the tenant's asset library. field: a data path holding an inline PNG or JPEG image, as data:image/png;base64,... Addresses are not fetched.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["asset", "field"] },
+            "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        },
+        "fit": { "type": "string", "enum": ["contain", "cover", "stretch"] }
+      }
+    },
+    "lineElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "length", "direction"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["line"] },
+        "x": { "$ref": "#/definitions/mm" },
+        "y": { "$ref": "#/definitions/mm" },
+        "length": { "$ref": "#/definitions/size" },
+        "direction": { "type": "string", "enum": ["horizontal", "vertical"] },
+        "stroke": { "$ref": "#/definitions/stroke" }
+      }
+    },
+    "rectangleElement": {
+      "description": "A box with a border and a fill. The border is drawn inside the box. Without a fill the box is see-through.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "width", "height"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["rectangle"] },
+        "x": { "$ref": "#/definitions/mm" },
+        "y": { "$ref": "#/definitions/mm" },
+        "width": { "$ref": "#/definitions/size" },
+        "height": { "$ref": "#/definitions/size" },
+        "stroke": { "$ref": "#/definitions/stroke" },
+        "fill": { "$ref": "#/definitions/color" },
+        "radius": { "description": "Corner radius in mm.", "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "tableElement": {
+      "description": "Rows come from a list in the data, one row per entry. The table grows downwards and continues on following pages, and what lies below it in the band moves down with it. A band holds one table.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "width", "data", "columns"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "type": { "type": "string", "enum": ["table"] },
+        "x": { "$ref": "#/definitions/mm" },
+        "y": { "$ref": "#/definitions/mm" },
+        "width": { "$ref": "#/definitions/size" },
+        "data": { "description": "Path to the list the rows come from: items, or department.employees.", "$ref": "#/definitions/path" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/valueColumn" },
+              { "$ref": "#/definitions/pivotColumns" }
+            ]
+          }
+        },
+        "groups": {
+          "description": "Outermost group first.",
+          "type": "array",
+          "maxItems": 5,
+          "items": { "$ref": "#/definitions/tableGroup" }
+        },
+        "grandTotal": { "description": "Add a final row with the totals of every column that declares one.", "type": "boolean" },
+        "totalLabel": { "description": "Text of the total row. It starts in the first column that has no total and runs to the next column that has one. Default Total. Placeholders in it read the whole data.", "type": "string", "maxLength": 200 },
+        "repeatHeader": { "description": "Repeat the header row on every page. Default true.", "type": "boolean" },
+        "headerHeight": { "description": "Least height of the header row in mm. Default 8.", "type": "number", "minimum": 2, "maximum": 200 },
+        "rowHeight": { "description": "Least height of a row in mm. A row grows when its text wraps. Default 7.", "type": "number", "minimum": 2, "maximum": 200 },
+        "cellPadding": { "description": "Space between a cell's edge and its text, left and right, in mm. Default 1.5. Lower it for a table with many narrow columns.", "type": "number", "minimum": 0, "maximum": 20 },
+        "lines": { "description": "none: no lines. rows: a line under the header and under every row (default). grid: a box around every cell.", "type": "string", "enum": ["none", "rows", "grid"] },
+        "stroke": { "description": "The lines of the table. Default 0.2 mm, solid, dark grey.", "$ref": "#/definitions/stroke" },
+        "headerFill": { "description": "Background colour of the header row.", "$ref": "#/definitions/color" },
+        "headerStyle": { "description": "Text style of the header row. Bold unless it says otherwise. The alignment comes from each column.", "$ref": "#/definitions/textStyle" },
+        "bodyStyle": { "description": "Text style of the rows. The alignment comes from each column.", "$ref": "#/definitions/textStyle" }
+      }
+    },
+    "valueColumn": {
+      "description": "One column, defined at design time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "header", "value", "width"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "kind": { "type": "string", "enum": ["value"] },
+        "header": { "description": "Text of the column's header cell. Placeholders in it read the whole data, not a row.", "type": "string", "maxLength": 500 },
+        "value": { "description": "Text of each cell, with placeholders that read the row: {{name}}, {{address.city}}.", "type": "string", "maxLength": 2000 },
+        "width": { "description": "Width in mm. When the widths of the columns do not add up to the table's width, they are scaled to it.", "$ref": "#/definitions/size" },
+        "align": { "type": "string", "enum": ["left", "center", "right"] },
+        "format": { "description": "Format pattern for the values in the column, as on a text element.", "type": "string", "minLength": 1, "maxLength": 100 },
+        "total": { "description": "What the total row shows for this column. The column must show one field and nothing else: {{amount}}. sum, average, min and max use the numbers in it; count counts the rows that have a value.", "type": "string", "enum": ["sum", "count", "average", "min", "max"] }
+      }
+    },
+    "pivotColumns": {
+      "description": "A run of columns generated from the data, one per entry of an object or array found on each row: one per day, one per product.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "over", "header", "value", "width"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "kind": { "type": "string", "enum": ["pivot"] },
+        "over": { "description": "Path, relative to the row, to the object or list the columns come from. An object gives a column per property; a list gives a column per position.", "$ref": "#/definitions/path" },
+        "title": { "description": "Text of a header cell that spans all the generated columns, above their own headers. Placeholders in it read the whole data.", "type": "string", "maxLength": 500 },
+        "header": { "description": "Header text per generated column. {{key}} is the entry's key: the property name, or 1, 2, 3 for a list. {{value}} is the entry in the first row that has it.", "type": "string", "maxLength": 500 },
+        "value": { "description": "Cell text per generated column. {{value}} is the entry's value and {{value.status}} reaches into it; {{key}} is its key; any other placeholder reads the row.", "type": "string", "maxLength": 2000 },
+        "width": { "description": "Width of each generated column.", "$ref": "#/definitions/size" },
+        "align": { "type": "string", "enum": ["left", "center", "right"] },
+        "format": { "type": "string", "maxLength": 100 },
+        "total": { "type": "string", "enum": ["sum", "count", "average", "min", "max"] }
+      }
+    },
+    "tableGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field"],
+      "properties": {
+        "field": { "description": "Rows with the same value of this field form one group, wherever they stand in the list. Groups print in the order their values first appear.", "$ref": "#/definitions/path" },
+        "header": { "description": "Heading printed above each group. Placeholders read the group's first row. Without it the heading is the field's value; an empty text leaves the heading out.", "type": "string", "maxLength": 500 },
+        "subtotal": { "description": "Add a row after each group with the totals of every column that declares one.", "type": "boolean" },
+        "subtotalLabel": { "description": "Text of the subtotal row. It starts in the first column that has no total and runs to the next column that has one. Default Subtotal. Placeholders read the group's first row.", "type": "string", "maxLength": 200 },
+        "pageBreakAfter": { "description": "Start a new page after each group.", "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "description": "How a table becomes CSS. The engine (C#) and the designer canvas (TypeScript) are both tested against these cases, so a table on the canvas and in the PDF cannot drift apart.",
+  "cases": [
+    {
+      "name": "a table with nothing set has lines under its rows, a bold header and a repeated header row",
+      "defaultStyle": null,
+      "element": {
+        "id": "t1",
+        "type": "table",
+        "x": 0,
+        "y": 30,
+        "width": 186,
+        "data": "items",
+        "columns": [
+          {
+            "id": "code",
+            "kind": "value",
+            "header": "Code",
+            "value": "{{code}}",
+            "width": 30
+          },
+          {
+            "id": "description",
+            "kind": "value",
+            "header": "Description",
+            "value": "{{description}}",
+            "width": 116
+          },
+          {
+            "id": "amount",
+            "kind": "value",
+            "header": "Amount",
+            "value": "{{amount}}",
+            "width": 40,
+            "align": "right"
+          }
+        ]
+      },
+      "classes": "ur-table ur-lines-rows",
+      "style": "width:186mm;--ur-line:0.2mm solid #555555;--ur-head-fill:transparent;--ur-pad:1.5mm",
+      "columnWidths": [
+        "30",
+        "116",
+        "40"
+      ],
+      "headerHeight": 8,
+      "rowHeight": 7,
+      "designBottom": 45,
+      "headerFont": "font-family:'Noto Sans';font-size:10pt;font-weight:700;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "bodyFont": "font-family:'Noto Sans';font-size:10pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "cells": [
+        "text-align:left",
+        "text-align:left",
+        "text-align:right"
+      ]
+    },
+    {
+      "name": "a table takes its lines, heights, header fill and styles, and its columns are scaled to its width",
+      "defaultStyle": {
+        "fontSize": 12,
+        "color": "#222222",
+        "lineHeight": 1.2
+      },
+      "element": {
+        "id": "t2",
+        "type": "table",
+        "x": 18,
+        "y": 12.5,
+        "width": 150,
+        "data": "department.employees",
+        "repeatHeader": false,
+        "headerHeight": 10,
+        "rowHeight": 6.5,
+        "lines": "grid",
+        "stroke": {
+          "width": 0.5,
+          "color": "#1F3A5F",
+          "style": "dashed"
+        },
+        "headerFill": "#e8ecf0",
+        "headerStyle": {
+          "fontSize": 9,
+          "fontWeight": "normal",
+          "color": "#333333"
+        },
+        "bodyStyle": {
+          "fontSize": 8,
+          "italic": true
+        },
+        "columns": [
+          {
+            "id": "name",
+            "kind": "value",
+            "header": "Name",
+            "value": "{{name}}",
+            "width": 20,
+            "align": "center"
+          },
+          {
+            "id": "role",
+            "kind": "value",
+            "header": "Role",
+            "value": "{{role}}",
+            "width": 20
+          },
+          {
+            "id": "salary",
+            "kind": "value",
+            "header": "Salary",
+            "value": "{{salary}}",
+            "width": 10,
+            "align": "right",
+            "format": "#,##0.00"
+          }
+        ],
+        "cellPadding": 0.5
+      },
+      "classes": "ur-table ur-lines-grid ur-once",
+      "style": "width:150mm;--ur-line:0.5mm dashed #1F3A5F;--ur-head-fill:#e8ecf0;--ur-pad:0.5mm",
+      "columnWidths": [
+        "60",
+        "60",
+        "30"
+      ],
+      "headerHeight": 10,
+      "rowHeight": 6.5,
+      "designBottom": 29,
+      "headerFont": "font-family:'Noto Sans';font-size:9pt;font-weight:400;font-style:normal;text-decoration:none;color:#333333;line-height:1.2",
+      "bodyFont": "font-family:'Noto Sans';font-size:8pt;font-weight:400;font-style:italic;text-decoration:none;color:#222222;line-height:1.2",
+      "cells": [
+        "text-align:center",
+        "text-align:left",
+        "text-align:right"
+      ]
+    },
+    {
+      "name": "the header stays bold when the template's default text is not, and widths that do not divide evenly are rounded",
+      "defaultStyle": {
+        "fontWeight": "normal"
+      },
+      "element": {
+        "id": "t3",
+        "type": "table",
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "data": "rows",
+        "lines": "none",
+        "columns": [
+          {
+            "id": "a",
+            "kind": "value",
+            "header": "A",
+            "value": "{{a}}",
+            "width": 1
+          },
+          {
+            "id": "b",
+            "kind": "value",
+            "header": "B",
+            "value": "{{b}}",
+            "width": 1
+          },
+          {
+            "id": "c",
+            "kind": "value",
+            "header": "C",
+            "value": "{{c}}",
+            "width": 1
+          }
+        ]
+      },
+      "classes": "ur-table ur-lines-none",
+      "style": "width:100mm;--ur-line:0.2mm solid #555555;--ur-head-fill:transparent;--ur-pad:1.5mm",
+      "columnWidths": [
+        "33.333",
+        "33.333",
+        "33.333"
+      ],
+      "headerHeight": 8,
+      "rowHeight": 7,
+      "designBottom": 15,
+      "headerFont": "font-family:'Noto Sans';font-size:10pt;font-weight:700;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "bodyFont": "font-family:'Noto Sans';font-size:10pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "cells": [
+        "text-align:left",
+        "text-align:left",
+        "text-align:left"
+      ]
+    },
+    {
+      "name": "a table with a total row ends one row lower on the design page",
+      "defaultStyle": null,
+      "element": {
+        "id": "t4",
+        "type": "table",
+        "x": 0,
+        "y": 10,
+        "width": 120,
+        "data": "items",
+        "grandTotal": true,
+        "totalLabel": "Net pay",
+        "columns": [
+          {
+            "id": "description",
+            "kind": "value",
+            "header": "Description",
+            "value": "{{description}}",
+            "width": 80
+          },
+          {
+            "id": "amount",
+            "kind": "value",
+            "header": "Amount",
+            "value": "{{amount}}",
+            "width": 40,
+            "align": "right",
+            "total": "sum"
+          }
+        ]
+      },
+      "classes": "ur-table ur-lines-rows",
+      "style": "width:120mm;--ur-line:0.2mm solid #555555;--ur-head-fill:transparent;--ur-pad:1.5mm",
+      "columnWidths": [
+        "80",
+        "40"
+      ],
+      "headerHeight": 8,
+      "rowHeight": 7,
+      "designBottom": 32,
+      "headerFont": "font-family:'Noto Sans';font-size:10pt;font-weight:700;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "bodyFont": "font-family:'Noto Sans';font-size:10pt;font-weight:400;font-style:normal;text-decoration:none;color:#111111;line-height:1.3",
+      "cells": [
+        "text-align:left",
+        "text-align:right"
+      ]
+    }
+  ]
+}
