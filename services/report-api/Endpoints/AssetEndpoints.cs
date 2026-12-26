@@ -19,9 +19,11 @@ public static partial class AssetEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var assets = api.MapGroup("/assets").WithTags("Assets");
-        assets.MapPut("/{key}", Upload);
-        assets.MapGet("/", List);
-        assets.MapGet("/{key}", Download);
+        assets.MapPut("/{key}", Upload)
+            .Describe("Upload an image", "A PNG or JPEG of at most 2 MB. The name parameter is the original file name. An image is never replaced, so a changed one needs a new key.")
+            .FileBody("image/png", "image/jpeg").Produces<AssetInfo>(201).Fails(409, 422);
+        assets.MapGet("/", List).Describe("List images").Produces<AssetList>().Fails();
+        assets.MapGet("/{key}", Download).Describe("Download an image").ReturnsFile("image/png", "image/jpeg").Fails(404);
     }
 
     static async Task<IResult> Upload(string key, string? name, HttpContext http, ReportingDbContext db, TenantContext tenant, CancellationToken ct)

@@ -25,11 +25,13 @@ public static partial class FontEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var fonts = api.MapGroup("").WithTags("Fonts");
-        fonts.MapGet("/fonts", List);
-        fonts.MapPut("/fonts/{family}", Upload);
-        fonts.MapGet("/fonts/uploaded/{id:guid}", Uploaded);
-        fonts.MapGet("/fonts/{file}", BuiltIn);
-        fonts.MapGet("/designer/stylesheet", Stylesheet);
+        fonts.MapGet("/fonts", List).Describe("List fonts", "The built-in ones and your own.").Produces<FontList>().Fails();
+        fonts.MapPut("/fonts/{family}", Upload)
+            .Describe("Upload one face of a font", "TrueType, OpenType, WOFF or WOFF2, at most 5 MB. Weight is 400 or 700. A font is never replaced, so a changed one needs a new family name.")
+            .FileBody("application/octet-stream").Produces<FontInfo>(201).Fails(409, 422);
+        fonts.MapGet("/fonts/uploaded/{id:guid}", Uploaded).Describe("Download a font you uploaded").ReturnsFile("font/ttf", "font/otf", "font/woff", "font/woff2").Fails(404);
+        fonts.MapGet("/fonts/{file}", BuiltIn).Describe("Download a built-in font").ReturnsFile("font/woff2").Fails(404);
+        fonts.MapGet("/designer/stylesheet", Stylesheet).Describe("The stylesheet the designer's canvas uses", "The same rules and fonts the PDF is made with.").Produces<string>(200, "text/css").Fails(422);
     }
 
     static async Task<IResult> List(ReportingDbContext db, TenantContext tenant, CancellationToken ct)

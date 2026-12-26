@@ -4,6 +4,10 @@ Version 1 of the reporting service's REST API. Routes marked **Slice** are imple
 Phase 1 end-to-end slice. Routes marked **Planned** are agreed in shape and built in later
 phases. The service also publishes this contract as OpenAPI at `/openapi/v1.json`.
 
+On a development machine, `http://localhost:5080/swagger` shows the same contract as a page where
+every route can be tried. Press **Authorize** and enter an API key first. The page is served only
+where `Swagger:Enabled` is `true`.
+
 ## Conventions
 
 | Topic | Rule |

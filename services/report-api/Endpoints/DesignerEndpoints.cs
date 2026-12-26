@@ -13,13 +13,16 @@ public static partial class DesignerEndpoints
         var designer = api.MapGroup("").WithTags("Designer support");
 
         // Templates to start from. Each is a whole template with sample data; the designer gives it a new key and name.
-        designer.MapGet("/designer/starters", () => Results.Ok(new StarterList(Starters.All.Select(s => s.Info).ToList())));
+        designer.MapGet("/designer/starters", () => Results.Ok(new StarterList(Starters.All.Select(s => s.Info).ToList())))
+            .Describe("List the templates a new one can start from").Produces<StarterList>().Fails();
         designer.MapGet("/designer/starters/{key}", (string key, HttpContext http) =>
             Starters.All.Where(s => s.Info.Key == key).Select(s => s.Json).FirstOrDefault() is { } json
                 ? Results.Content(json, "application/json; charset=utf-8")
-                : Problems.NotFound(http, "The starter template"));
+                : Problems.NotFound(http, "The starter template"))
+            .Describe("Get one starter template", "A whole template with sample data.").Produces<System.Text.Json.JsonElement>().Fails(404);
 
-        designer.MapGet("/schema/template.json", () => Results.Content(TemplateValidator.SchemaJson(), "application/schema+json; charset=utf-8"));
+        designer.MapGet("/schema/template.json", () => Results.Content(TemplateValidator.SchemaJson(), "application/schema+json; charset=utf-8"))
+            .Describe("The JSON Schema of a template").Produces<System.Text.Json.JsonElement>(200, "application/schema+json").Fails();
     }
 }
 

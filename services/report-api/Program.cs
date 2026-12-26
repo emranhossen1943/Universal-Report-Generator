@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = ReportEndpoints.MaxRenderBytes);
 
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddApiDocs();
 builder.Services.AddScoped<TenantContext>();
 
 // Template storage. SQL Server is the supported database; the model itself is provider-neutral.
@@ -59,10 +59,11 @@ using (var scope = app.Services.CreateScope())
         await db.Database.MigrateAsync();                             // development convenience; production runs migrations on deploy
 }
 
-app.MapOpenApi();
+app.UseApiDocs();
 
 var api = app.MapGroup("/api/v1");
-api.MapGet("/health", (IPdfRenderer renderer) => Results.Ok(new Health("ok", renderer.Name))).WithTags("Service");
+api.MapGet("/health", (IPdfRenderer renderer) => Results.Ok(new Health("ok", renderer.Name))).WithTags("Service")
+    .Describe("Is the service running", "Also names the PDF renderer in use. Needs no API key.").Produces<Health>();
 TemplateEndpoints.Map(api);
 ReportEndpoints.Map(api);
 AssetEndpoints.Map(api);

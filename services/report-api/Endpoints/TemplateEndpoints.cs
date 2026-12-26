@@ -15,16 +15,21 @@ public static class TemplateEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var templates = api.MapGroup("/templates").WithTags("Templates");
-        templates.MapPost("/", Create);
-        templates.MapGet("/", List);
-        templates.MapGet("/{key}", Get);
-        templates.MapPut("/{key}/draft", SaveDraft);
-        templates.MapPost("/{key}/publish", Publish);
-        templates.MapGet("/{key}/versions", Versions);
-        templates.MapGet("/{key}/versions/{version:int}", Version);
-        templates.MapPost("/{key}/duplicate", Duplicate);
-        templates.MapDelete("/{key}", Archive);
-        templates.MapPost("/{key}/restore", Restore);
+        templates.MapPost("/", Create)
+            .Describe("Create a template", "The body is the whole template document. It starts as a draft, which applications cannot render until it is published.")
+            .JsonBody<JsonElement>(ApiDocs.Examples.Template).Produces<TemplateDetail>(201).Fails(409, 413, 422);
+        templates.MapGet("/", List).Describe("List templates", "Newest first. Archived ones are listed only with archived=true, and then on their own.").Produces<TemplateList>().Fails();
+        templates.MapGet("/{key}", Get).Describe("Get a template and its draft", "The ETag header holds the draft's revision, which saving needs.").Produces<TemplateDetail>().Fails(404);
+        templates.MapPut("/{key}/draft", SaveDraft)
+            .Describe("Save the draft", "Replaces the whole draft. Published versions do not change.")
+            .RequiresHeader("If-Match", "The revision being replaced, from the ETag of the last read or save. If someone saved in between, the answer is 412.", "\"1\"")
+            .JsonBody<JsonElement>(ApiDocs.Examples.Template).Produces<TemplateDetail>().Fails(404, 410, 412, 413, 422, 428);
+        templates.MapPost("/{key}/publish", Publish).Describe("Publish the draft", "Makes the draft the next numbered version, which applications get from then on.").Produces<PublishedVersion>(201).Fails(404, 409, 410);
+        templates.MapGet("/{key}/versions", Versions).Describe("List published versions").Produces<VersionList>().Fails(404);
+        templates.MapGet("/{key}/versions/{version:int}", Version).Describe("Get one published version").Produces<TemplateVersionDetail>().Fails(404);
+        templates.MapPost("/{key}/duplicate", Duplicate).Describe("Copy a template", "Makes a new, unpublished template from the draft.").Produces<TemplateDetail>(201).Fails(404, 409, 422);
+        templates.MapDelete("/{key}", Archive).Describe("Archive a template", "It can no longer be rendered. Nothing is deleted, and it can be restored.").Produces(204).Fails(404);
+        templates.MapPost("/{key}/restore", Restore).Describe("Restore an archived template").Produces<TemplateDetail>().Fails(404);
     }
 
     // ------------------------------------------------------------------ handlers

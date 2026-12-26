@@ -48,6 +48,7 @@ Settings are read the ASP.NET Core way: `appsettings.json`, then environment var
 | `Jobs:OutputHours` | How long a job's output can be downloaded | 24 |
 | `Jobs:WebhookHosts` | Hosts a job's webhook may call. Empty switches webhooks off | Empty |
 | `ApiKeys` | The keys, each with the tenant it belongs to. See below | Empty: nobody can call |
+| `Swagger:Enabled` | Serve the Swagger page at `/swagger`. The page needs no key to open; the routes it calls still do | `false` |
 
 ### API keys and tenants
 

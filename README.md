@@ -47,6 +47,7 @@ Google Chrome.
 ``` text
 # 1. The API, on http://localhost:5080. It creates its database on first start.
 dotnet run --project services/report-api --launch-profile http
+#    Every route can be tried at http://localhost:5080/swagger.
 
 # 2. The designer, on http://localhost:3100.
 cd apps/designer-web

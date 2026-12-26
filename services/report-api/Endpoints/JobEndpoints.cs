@@ -30,9 +30,13 @@ public static partial class JobEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var jobs = api.MapGroup("/jobs").WithTags("Jobs");
-        jobs.MapPost("/", Submit);
-        jobs.MapGet("/{id:guid}", Get);
-        jobs.MapGet("/{id:guid}/output", Output);
+        jobs.MapPost("/", Submit)
+            .Describe("Make many documents from one template", "Answers at once with a job. Ask for its status until it has finished, then download the output: one file, or a zip of them.")
+            .JsonBody<JobRequest>(ApiDocs.Examples.Job).Produces<JobStatus>(202).Fails(404, 409, 410, 413, 422, 503);
+        jobs.MapGet("/{id:guid}", Get).Describe("How far a job is").Produces<JobStatus>().Fails(404);
+        jobs.MapGet("/{id:guid}/output", Output)
+            .Describe("Download what a job made", "Kept for a while after the job has finished; its status says until when.")
+            .ReturnsFile("application/zip", "application/pdf", ReportRenderers.Excel.ExcelReport.ContentType).Fails(404, 409, 410);
     }
 
     static async Task<IResult> Submit(HttpContext http, ReportingDbContext db, TenantContext tenant, JobQueue queue, JobOptions options, CancellationToken ct)

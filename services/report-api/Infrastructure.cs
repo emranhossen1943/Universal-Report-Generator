@@ -94,15 +94,8 @@ public static class Problems
 {
     const string TypeBase = "https://universal-reporting/errors/";
 
-    static object Body(HttpContext context, int status, string type, string title, string? detail, IEnumerable<Issue>? errors) => new
-    {
-        type = TypeBase + type,
-        title,
-        status,
-        detail,
-        correlationId = context.Items[CorrelationMiddleware.Header] as string,
-        errors = errors?.ToList()
-    };
+    static ApiProblem Body(HttpContext context, int status, string type, string title, string? detail, IEnumerable<Issue>? errors) =>
+        new(TypeBase + type, title, status, detail, context.Items[CorrelationMiddleware.Header] as string, errors?.ToList());
 
     public static IResult Result(HttpContext context, int status, string type, string title, string? detail = null, IEnumerable<Issue>? errors = null) =>
         Results.Json(Body(context, status, type, title, detail, errors), statusCode: status, contentType: "application/problem+json");

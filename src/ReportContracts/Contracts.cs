@@ -7,6 +7,9 @@ namespace ReportContracts;
 
 public sealed record Issue(string Path, string Message);
 
+/// <summary>Every error answer, sent as application/problem+json. Errors is set when there is something to point at.</summary>
+public sealed record ApiProblem(string Type, string Title, int Status, string? Detail, string? CorrelationId, IReadOnlyList<Issue>? Errors);
+
 /// <summary>ArchivedAt is set for a template that has been archived: it is hidden and cannot be rendered until it is restored.</summary>
 public sealed record TemplateSummary(
     string Key, string Name, string? Description, int DraftRevision, int? PublishedVersion,

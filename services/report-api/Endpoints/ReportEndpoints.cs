@@ -18,8 +18,12 @@ public static class ReportEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var reports = api.MapGroup("/reports").WithTags("Rendering");
-        reports.MapPost("/render", Render);
-        reports.MapPost("/preview", Preview);
+        reports.MapPost("/render", Render)
+            .Describe("Render a published template", "Give the template's key and your data; the answer is the file. Without a version, the latest published one is used. The data is used once and never stored.")
+            .JsonBody<RenderRequest>(ApiDocs.Examples.Render).ReturnsFile("application/pdf", ExcelReport.ContentType).Fails(400, 404, 409, 410, 413, 422, 502, 504);
+        reports.MapPost("/preview", Preview)
+            .Describe("Render a template sent in the request", "Nothing has to be saved or published first. Without data, the template's own sample data is used. The format can also be html.")
+            .JsonBody<PreviewRequest>(ApiDocs.Examples.Preview).ReturnsFile("application/pdf", ExcelReport.ContentType, "text/html").Fails(400, 413, 422, 502, 504);
     }
 
     /// <summary>Renders a published template with the data in the request. The data is used once and never stored or logged.</summary>
